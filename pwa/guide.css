@@ -1,0 +1,438 @@
+/* 우영훈 문서뷰어 — 홈 화면 설치 안내(아이폰·아이패드 5종 + 안드로이드·PC 설치 버튼) 스타일
+   엔진(app.css)과 충돌하지 않도록 설치 안내 전용 규칙만 담습니다. */
+:root {
+  --accent-bg: rgba(29, 91, 214, 0.12);
+  --fill-strong: #E5E8EE;
+  --faint: #8F96A0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-bg: rgba(122, 167, 255, 0.18);
+    --fill-strong: rgba(255, 255, 255, 0.14);
+    --faint: #7A808D;
+  }
+}
+.glyph {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.glyph-sm { width: 16px; height: 16px; }
+body.sheet-open #home,
+body.sheet-open #viewer { touch-action: none; }
+  /* Install prompt (iOS guide sheet / Chromium one-tap install) */
+  .install-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    margin: 0 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .install-pill:active { transform: scale(0.96); }
+
+  body.sheet-open { overflow: hidden; }
+
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(10, 12, 16, 0.52);
+  }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 24px 24px 0 0;
+    padding: calc(20px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+    animation: sheet-up 220ms ease-out;
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(28px); opacity: 0.5; }
+    to { transform: none; opacity: 1; }
+  }
+  @media (min-width: 600px) {
+    .sheet-backdrop { align-items: center; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
+    .sheet { border-radius: 24px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet { animation: none; }
+  }
+  .sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sheet-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .sheet-sub {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .sheet-x {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    cursor: pointer;
+  }
+  .sheet-x:active { transform: scale(0.96); }
+
+  .inapp-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  .inapp-note .glyph { margin-top: 2px; }
+  .inapp-note strong {
+    display: block;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .inapp-note span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .inapp-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .inapp-btn {
+    flex: 1;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .inapp-btn:active { transform: scale(0.97); }
+  .inapp-btn-main {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .inapp-btn-quiet {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .inapp-note .inapp-fallback {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .inapp-note .inapp-feedback {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .inapp-note .inapp-feedback:empty { display: none; }
+
+  .install-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .install-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .step-num {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 14px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .step-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--card);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+  }
+  .step-icon svg { width: 26px; height: 26px; }
+  .step-text { min-width: 0; }
+  .step-text b {
+    display: block;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+  .step-text b u {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--accent);
+  }
+  .step-text > span {
+    display: block;
+    margin-top: 3px;
+    font-size: 13.5px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .step-text > span strong { font-weight: 700; color: var(--text); }
+
+  .step-text .opt-mock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    background: var(--card);
+  }
+  .opt-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--fill-strong);
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: line-through;
+  }
+  .opt-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #E5484D;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    position: sticky;
+    bottom: 0;
+    padding: 8px 0 2px;
+    background: var(--card);
+  }
+  .sheet-btn {
+    flex: 1;
+    height: 48px;
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sheet-btn:active { transform: scale(0.98); }
+  .sheet-btn-quiet {
+    background: var(--fill);
+    color: var(--text);
+  }
+  .sheet-btn-main {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  [hidden] { display: none !important; }
+  .hidden { display: none !important; }
+
+  /* Yellow arrow guide pointing at the Safari share button (iPhone: bottom center / iPad: top right) */
+  .share-guide {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+  }
+  body.sheet-open .share-guide { display: none !important; }
+  .share-guide .sg-bubble {
+    position: absolute;
+    left: 50%;
+    bottom: calc(126px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 12px;
+    border-radius: 18px;
+    background: #FFD43A;
+    color: #1A1A1A;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), 0 0 0 2px rgba(17, 18, 20, 0.85);
+    pointer-events: auto;
+  }
+  .share-guide .sg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .share-guide .sg-num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    border-radius: 999px;
+    background: #1A1A1A;
+    color: #FFD43A;
+    font-size: 14px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .share-guide .sg-text {
+    min-width: 0;
+    flex: 1;
+  }
+  .share-guide .sg-text b {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .share-guide .sg-text b u {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .share-guide .sg-text small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #4A3B00;
+  }
+  .share-guide .sg-text b.sg-for-iphone { display: block; }
+  .share-guide .sg-text b.sg-for-ipad { display: none; }
+  .share-guide.is-ipad .sg-text b.sg-for-iphone { display: none; }
+  .share-guide.is-ipad .sg-text b.sg-for-ipad { display: block; }
+  .share-guide .sg-x {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 999px;
+    background: rgba(26, 26, 26, 0.14);
+    color: #1A1A1A;
+    cursor: pointer;
+  }
+  .share-guide .sg-more {
+    display: block;
+    width: 100%;
+    height: 38px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 12px;
+    background: #1A1A1A;
+    color: #FFD43A;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .share-guide .sg-more:active { transform: scale(0.98); }
+  .share-guide .sg-arrow {
+    position: absolute;
+    left: 50%;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: 76px;
+    height: 104px;
+    margin-left: -38px;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+    animation: sg-bob 1.1s ease-in-out infinite;
+  }
+  @keyframes sg-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(9px); }
+  }
+  /* iPad: Safari share button is in the top-right toolbar, so flip the arrow to point up */
+  .share-guide.is-ipad .sg-bubble {
+    left: auto;
+    right: 16px;
+    top: calc(112px + env(safe-area-inset-top));
+    bottom: auto;
+    transform: none;
+  }
+  .share-guide.is-ipad .sg-arrow {
+    left: auto;
+    right: 78px;
+    top: calc(6px + env(safe-area-inset-top));
+    bottom: auto;
+    margin-left: 0;
+    width: 66px;
+    height: 90px;
+    transform: rotate(180deg);
+    animation-name: sg-bob-ipad;
+  }
+  @keyframes sg-bob-ipad {
+    0%, 100% { transform: rotate(180deg) translateY(0); }
+    50% { transform: rotate(180deg) translateY(-9px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .share-guide .sg-arrow { animation: none; }
+  }

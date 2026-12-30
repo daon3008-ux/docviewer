@@ -1,0 +1,1 @@
+var e=""+new URL("./assets/render-worker-Cpp5_MeT.js",import.meta.url).href+(globalThis.__dvKeep?"?k=1":"");function t(){return new Worker(e,{type:"module"})}export{t as createRenderWorker};

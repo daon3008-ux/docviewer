@@ -1,11 +1,36 @@
-const CACHE = "docviewer-v3";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+// 우영훈 문서뷰어 — 서비스 워커 (docviewer-v4: 전체 문서 엔진 통합용)
+//
+// 전체 엔진은 약 81MB(한글 WASM 29MB 포함)라서 install 때 한꺼번에 precache하지 않습니다.
+//  - install: 앱 셸(index.html, manifest, 아이콘, app.css, app.js, guide.css, guide.js, register-sw.js)만 가볍게 precache
+//  - HTML · JS · CSS · manifest: 네트워크 우선(온라인에서는 항상 최신을 받고, 받은 응답을 캐시에 갱신)
+//  - vendor/ · chunks/ · fonts/ · hwp.worker.js · licenses.txt: 요청이 오면 캐시에 저장하고 다음부터는 캐시 우선
+//    (한글 WASM·글꼴처럼 크고 바뀌지 않는 자산이라 한 번 받으면 다시 내려받지 않음)
+const VERSION = "docviewer-v4";
+const SHELL_CACHE = VERSION + "-shell";
+const RUNTIME_CACHE = VERSION + "-runtime";
+const SCOPE_URL = new URL("./", self.location).href;
 const INDEX_URL = new URL("./index.html", self.location).href;
+
+// install 때 가볍게 미리 저장하는 앱 셸 (엔진 자산 제외)
+const SHELL_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./app.css",
+  "./app.js",
+  "./guide.css",
+  "./guide.js",
+  "./register-sw.js"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+    caches.open(SHELL_CACHE)
+      .then((cache) => Promise.all(
+        SHELL_ASSETS.map((url) => cache.add(url).catch(() => {}))
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -13,45 +38,103 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(
+        keys.filter((key) => key !== SHELL_CACHE && key !== RUNTIME_CACHE).map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-// Network-first: always try the network for the latest HTML and assets, cache the fresh
-// response, and fall back to the cache only when the network fails (offline).
+function isEngineAsset(url) {
+  const p = url.pathname;
+  return p.indexOf("/vendor/") !== -1 ||
+    p.indexOf("/chunks/") !== -1 ||
+    p.indexOf("/fonts/") !== -1 ||
+    /\/hwp\.worker\.js$/.test(p) ||
+    /\/licenses\.txt$/.test(p);
+}
+
+function cacheable(response) {
+  return !!response && response.status === 200 && response.type === "basic";
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // 부분 요청(Range)은 브라우저 기본 처리에 맡깁니다.
+  if (request.headers && typeof request.headers.get === "function" && request.headers.get("range")) return;
 
   const isNavigation = request.mode === "navigate" || request.destination === "document";
-  const networkRequest = isNavigation
-    ? new Request(url.href, { credentials: "same-origin", cache: "no-cache" })
-    : request;
 
-  event.respondWith(
-    fetch(networkRequest)
-      .then((response) => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          event.waitUntil(
-            caches.open(CACHE)
-              .then((cache) => cache.put(request.url, copy))
-              .catch(() => {})
-          );
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(request.url).then((cached) => {
-          if (cached) return cached;
-          if (isNavigation) {
-            return caches.match(INDEX_URL).then((fallback) => fallback || Response.error());
-          }
-          return Response.error();
-        })
-      )
-  );
+  if (isNavigation) {
+    event.respondWith(networkFirstNavigation(event, url));
+    return;
+  }
+  if (isEngineAsset(url)) {
+    event.respondWith(cacheFirst(event, request));
+    return;
+  }
+  event.respondWith(networkFirst(event, request));
 });
+
+// 페이지 이동: 네트워크 우선, 오프라인이면 캐시된 index.html
+async function networkFirstNavigation(event, url) {
+  try {
+    const response = await fetch(new Request(url.href, { credentials: "same-origin", cache: "no-cache" }));
+    if (cacheable(response)) {
+      const copy = response.clone();
+      event.waitUntil(
+        caches.open(SHELL_CACHE)
+          .then((cache) => cache.put(INDEX_URL, copy))
+          .catch(() => {})
+      );
+    }
+    return response;
+  } catch (_) {
+    const cached = await caches.match(INDEX_URL);
+    if (cached) return cached;
+    const root = await caches.match(SCOPE_URL);
+    return root || Response.error();
+  }
+}
+
+// 앱 셸·HTML·JS·CSS: 네트워크 우선, 실패하면 캐시
+async function networkFirst(event, request) {
+  try {
+    const response = await fetch(request);
+    if (cacheable(response)) {
+      const copy = response.clone();
+      event.waitUntil(
+        caches.open(SHELL_CACHE)
+          .then((cache) => cache.put(request, copy))
+          .catch(() => {})
+      );
+    }
+    return response;
+  } catch (_) {
+    const cached = await caches.match(request, { ignoreSearch: true });
+    return cached || Response.error();
+  }
+}
+
+// 엔진 자산: 캐시 우선, 없으면 받아서 런타임 캐시에 저장
+async function cacheFirst(event, request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (cacheable(response)) {
+      const copy = response.clone();
+      event.waitUntil(
+        caches.open(RUNTIME_CACHE)
+          .then((cache) => cache.put(request, copy))
+          .catch(() => {})
+      );
+    }
+    return response;
+  } catch (_) {
+    return Response.error();
+  }
+}
