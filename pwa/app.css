@@ -303,10 +303,10 @@ h2{font-size:17px;margin:0}
 .page{position:relative;background:#fff;color:#000;overflow:hidden;flex:none}
 .page>svg,.page>canvas{display:block;width:100%;height:100%}
 .page .in{position:absolute;left:0;top:0;transform-origin:0 0}
-.hit{position:absolute;background:rgba(255,196,0,.38);pointer-events:none;z-index:5}
-.hit.on{background:rgba(255,120,0,.5)}
-::highlight(hit){background:#FFE58F;color:#111}
-::highlight(hit-on){background:#FF9A3D;color:#111}
+.hit{position:absolute;background:rgba(255,229,102,.42);border-radius:5px;pointer-events:none;z-index:5}
+.hit.on{background:rgba(255,212,0,.68);border-radius:5px}
+::highlight(hit){background:#FFF3B0;color:#111}
+::highlight(hit-on){background:#FFE033;color:#111}
 .textLayer{position:absolute;inset:0;overflow:clip;line-height:1;transform-origin:0 0;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1/var(--min-font-size))}
 .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;transform-origin:0% 0%}
 .textLayer>:not(.markedContent),.textLayer .markedContent span:not(.markedContent){--font-height:0;font-size:calc(var(--text-scale-factor)*var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
@@ -334,7 +334,7 @@ h2{font-size:17px;margin:0}
 .sheet thead th{top:0;height:22px}
 .sheet tbody th{left:0}
 .sheet thead th:first-child{left:0;z-index:3}
-.sheet td.hc{outline:3px solid #FF7800;outline-offset:-2px;background:#FFE58F!important;color:#111!important}
+.sheet td.hc{outline:2px solid #EAB308;outline-offset:-2px;background:transparent!important}
 
 .msg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;padding:24px;text-align:center;font-size:16px;line-height:1.6}
 .msg strong{font-size:18px}
