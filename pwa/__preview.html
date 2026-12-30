@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>pwa preview harness (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  #host { transform-origin: 0 0; }
+  iframe { border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div id="host"></div>
+<script>
+(function () {
+  var LOGS = [];
+  window.__logs = LOGS;
+  window.addEventListener("message", function (e) { LOGS.push(String(e.data).slice(0, 400)); });
+  var q = new URLSearchParams(location.search);
+  var scen = q.get("s") || "iphone";
+  var IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1";
+  var IPAD = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15";
+  var CFG = {
+    "iphone": { ua: IPHONE, platform: "iPhone", touch: 5, standalone: false, w: 390, h: 844, click: "" },
+    "iphone-sheet": { ua: IPHONE, platform: "iPhone", touch: 5, standalone: false, w: 390, h: 844, click: "btnShareGuideMore" },
+    "ipad": { ua: IPAD, platform: "MacIntel", touch: 5, standalone: false, w: 820, h: 1180, click: "" },
+    "ipad-sheet": { ua: IPAD, platform: "MacIntel", touch: 5, standalone: false, w: 820, h: 1180, click: "btnShareGuideMore" },
+    "kakao": { ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 11.5.0", platform: "iPhone", touch: 5, standalone: false, w: 390, h: 844, click: "" },
+    "standalone": { ua: IPHONE, platform: "iPhone", touch: 5, standalone: true, w: 390, h: 844, click: "" }
+  };
+  var c = CFG[scen] || CFG.iphone;
+  fetch("./index.html?p=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
+    var inject = "<script>(function(){var UA=" + JSON.stringify(c.ua) + ";" +
+      "Object.defineProperty(navigator,'userAgent',{get:function(){return UA;},configurable:true});" +
+      "Object.defineProperty(navigator,'platform',{get:function(){return " + JSON.stringify(c.platform) + ";},configurable:true});" +
+      "Object.defineProperty(navigator,'maxTouchPoints',{get:function(){return " + c.touch + ";},configurable:true});" +
+      "Object.defineProperty(navigator,'standalone',{get:function(){return " + (c.standalone ? "true" : "false") + ";},configurable:true});" +
+      "window.matchMedia=function(q){return {matches:" + (c.standalone ? "/standalone/.test(q)" : "false") + ",media:q,addEventListener:function(){},removeEventListener:function(){}};};" +
+      "window.addEventListener('error',function(e){try{parent.postMessage('ERR:'+e.message+' @'+(e.filename||'')+':'+e.lineno,'*');}catch(_){}});" +
+      "window.addEventListener('unhandledrejection',function(e){try{parent.postMessage('REJ:'+String(e.reason).slice(0,300),'*');}catch(_){}});" +
+      "var _ce=console.error;console.error=function(){try{parent.postMessage('CONSOLE_ERR:'+Array.prototype.slice.call(arguments).join(' ').slice(0,300),'*');}catch(_){}_ce.apply(console,arguments);};" +
+      "})()<\/script>";
+    var f = document.createElement("iframe");
+    f.width = c.w; f.height = c.h;
+    f.srcdoc = html.replace("<head>", "<head>" + inject);
+    var host = document.getElementById("host");
+    host.style.width = c.w + "px";
+    host.style.height = c.h + "px";
+    var scale = Math.min(1, (window.innerHeight - 8) / c.h, (window.innerWidth - 8) / c.w);
+    host.style.transform = "scale(" + scale + ")";
+    window.__pvScale = scale;
+    host.appendChild(f);
+    document.title = "loading";
+    f.addEventListener("load", function () {
+      setTimeout(function () {
+        if (c.click) {
+          try { f.contentDocument.getElementById(c.click).click(); } catch (e) { LOGS.push("CLICK_ERR:" + e); }
+        }
+        setTimeout(function () { document.title = "PWA_PREVIEW_READY " + scen + " " + c.w + "x" + c.h; }, 300);
+      }, 1000);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>android sheet preview harness (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  #host { transform-origin: 0 0; }
+  iframe { border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div id="host"></div>
+<script>
+(function () {
+  var LOGS = [];
+  window.__logs = LOGS;
+  window.addEventListener("message", function (e) { LOGS.push(String(e.data).slice(0, 400)); });
+  var q = new URLSearchParams(location.search);
+  var scen = q.get("s") || "android";
+  var ANDROID = "Mozilla/5.0 (Linux; Android 15; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  var KAKAO_A = "Mozilla/5.0 (Linux; Android 15; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 KAKAOTALK 11.5.0";
+  var CFG = {
+    "android": { ua: ANDROID, platform: "Linux armv8l", touch: 5, w: 390, h: 844, click: "heroBtnAndroid" },
+    "android-card": { ua: ANDROID, platform: "Linux armv8l", touch: 5, w: 390, h: 844, click: "apkCardBtn" },
+    "kakao": { ua: KAKAO_A, platform: "Linux armv8l", touch: 5, w: 390, h: 844, click: "heroBtnAndroid" }
+  };
+  var c = CFG[scen] || CFG.android;
+  fetch("./index.html?p=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
+    var inject = "<script>(function(){var UA=" + JSON.stringify(c.ua) + ";" +
+      "Object.defineProperty(navigator,'userAgent',{get:function(){return UA;},configurable:true});" +
+      "Object.defineProperty(navigator,'platform',{get:function(){return " + JSON.stringify(c.platform) + ";},configurable:true});" +
+      "Object.defineProperty(navigator,'maxTouchPoints',{get:function(){return " + c.touch + ";},configurable:true});" +
+      "document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(a){e.preventDefault();window.__prevented=true;}},true);" +
+      "window.addEventListener('error',function(e){try{parent.postMessage('ERR:'+e.message+' @'+(e.filename||'')+':'+e.lineno,'*');}catch(_){}});" +
+      "window.addEventListener('unhandledrejection',function(e){try{parent.postMessage('REJ:'+String(e.reason).slice(0,300),'*');}catch(_){}});" +
+      "})()<\/script>";
+    var f = document.createElement("iframe");
+    f.width = c.w; f.height = c.h;
+    f.srcdoc = html.replace("<head>", "<head>" + inject);
+    var host = document.getElementById("host");
+    host.style.width = c.w + "px";
+    host.style.height = c.h + "px";
+    var scale = Math.min(1, (window.innerHeight - 8) / c.h, (window.innerWidth - 8) / c.w);
+    host.style.transform = "scale(" + scale + ")";
+    host.appendChild(f);
+    document.title = "loading";
+    f.addEventListener("load", function () {
+      setTimeout(function () {
+        try {
+          var d = f.contentDocument;
+          var target = c.click === "apkCardBtn" ? d.querySelector('a[download][href*=".apk"]:not(#heroBtnAndroid)') : d.getElementById(c.click);
+          window.__targetFound = !!target;
+          if (target) target.click();
+        } catch (e) { LOGS.push("CLICK_ERR:" + e); }
+        setTimeout(function () {
+          try { window.__sheetHidden = f.contentDocument.getElementById("apkSheet").hidden; } catch (e) {}
+          document.title = "ANDROID_PREVIEW_READY " + scen + " " + c.w + "x" + c.h;
+        }, 600);
+      }, 500);
+    });
+  });
+})();
+</script>
+</body>
+</html>
