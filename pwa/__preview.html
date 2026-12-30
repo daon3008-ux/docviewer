@@ -42,7 +42,7 @@
       "})()<\/script>";
     var f = document.createElement("iframe");
     f.width = c.w; f.height = c.h;
-    f.srcdoc = html.replace("<head>", "<head>" + inject);
+    f.srcdoc = html.replace("<head>", "<head><base href=\"" + location.origin + "/docviewer/pwa/\">" + inject);
     var host = document.getElementById("host");
     host.style.width = c.w + "px";
     host.style.height = c.h + "px";
