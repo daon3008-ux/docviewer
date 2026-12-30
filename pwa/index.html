@@ -408,6 +408,208 @@
     white-space: nowrap;
   }
 
+  /* Install prompt (iOS guide sheet / Chromium one-tap install) */
+  .install-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    margin: 0 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .install-pill:active { transform: scale(0.96); }
+
+  body.sheet-open { overflow: hidden; }
+
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(10, 12, 16, 0.52);
+  }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 24px 24px 0 0;
+    padding: 20px 18px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+    animation: sheet-up 220ms ease-out;
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(28px); opacity: 0.5; }
+    to { transform: none; opacity: 1; }
+  }
+  @media (min-width: 600px) {
+    .sheet-backdrop { align-items: center; padding: 24px; }
+    .sheet { border-radius: 24px; padding-bottom: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet { animation: none; }
+  }
+  .sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sheet-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .sheet-sub {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .sheet-x {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    cursor: pointer;
+  }
+  .sheet-x:active { transform: scale(0.96); }
+
+  .inapp-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  .inapp-note .glyph { margin-top: 2px; }
+  .inapp-note strong {
+    display: block;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .inapp-note span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .install-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .install-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .step-num {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 14px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .step-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--card);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+  }
+  .step-icon svg { width: 26px; height: 26px; }
+  .step-text { min-width: 0; }
+  .step-text b {
+    display: block;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+  .step-text b u {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--accent);
+  }
+  .step-text > span {
+    display: block;
+    margin-top: 3px;
+    font-size: 13.5px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .sheet-btn {
+    flex: 1;
+    height: 48px;
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sheet-btn:active { transform: scale(0.98); }
+  .sheet-btn-quiet {
+    background: var(--fill);
+    color: var(--text);
+  }
+  .sheet-btn-main {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
   .hidden { display: none !important; }
 </style>
 <meta name="theme-color" content="#14181F">
@@ -422,6 +624,7 @@
   <symbol id="glyph-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
   <symbol id="glyph-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="glyph-install" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
 </svg>
 
 <div class="wrap">
@@ -436,6 +639,11 @@
     </button>
     <input type="file" id="fileInput" class="hidden" accept=".txt,.md,.log,.json,.xml,.csv,.tsv,.yaml,.yml,.ini,.conf,.cfg,.sh,.bat,.ps1,.py,.js,.ts,.html,.css,.sql,.pdf,image/*">
   </header>
+
+  <button type="button" class="install-pill hidden" id="btnInstall" aria-haspopup="dialog" aria-controls="iosSheet">
+    <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-install"></use></svg>
+    홈 화면에 설치
+  </button>
 
   <div class="drop-card" id="dropZone">
     <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--quiet);margin-bottom:2px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
@@ -508,6 +716,67 @@
       - 열었던 파일 내용은 보안상 저장소에 남기지 않고 <strong>파일 이름·크기·시간</strong>만 최근 기록에 남깁니다.
     </p>
   </section>
+</div>
+
+<!-- iOS / iPadOS Safari install guide (bottom sheet) -->
+<div class="sheet-backdrop hidden" id="iosSheet" role="dialog" aria-modal="true" aria-labelledby="iosSheetTitle">
+  <div class="sheet" role="document">
+    <div class="sheet-head">
+      <div>
+        <h2 class="sheet-title" id="iosSheetTitle">홈 화면에 설치하면 앱처럼 열립니다</h2>
+        <p class="sheet-sub">문서뷰어를 iPhone·iPad 홈 화면 아이콘으로 만드는 3단계입니다.</p>
+      </div>
+      <button type="button" class="sheet-x" id="btnSheetX" aria-label="설치 안내 닫기">
+        <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="inapp-note hidden" id="inappNote" role="alert">
+      <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div>
+        <strong>먼저 오른쪽 메뉴에서 ‘Safari로 열기’를 눌러 주세요</strong>
+        <span>지금은 앱 안의 브라우저라서 홈 화면에 추가할 수 없습니다. 앱 오른쪽 위 메뉴(⋯ 또는 ⋮)에서 ‘Safari로 열기’를 누른 뒤 다시 설치해 주세요.</span>
+      </div>
+    </div>
+
+    <ol class="install-steps">
+      <li>
+        <span class="step-num">1</span>
+        <span class="step-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a1 1 0 0 0-1-1h-1"/></svg>
+        </span>
+        <span class="step-text">
+          <b>Safari 하단 가운데 <u>공유 버튼</u> 누르기</b>
+          <span>네모에서 위 화살표가 나오는 버튼입니다. iPad에서는 오른쪽 위에 있습니다.</span>
+        </span>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <span class="step-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        </span>
+        <span class="step-text">
+          <b>목록을 내려 <u>‘홈 화면에 추가’</u> 선택</b>
+          <span>공유 목록을 아래로 내리면 ‘홈 화면에 추가’가 보입니다.</span>
+        </span>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <span class="step-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9.5 15.5l2 2 4-4"/></svg>
+        </span>
+        <span class="step-text">
+          <b>오른쪽 위 <u>‘추가’</u> 누르면 완료</b>
+          <span>홈 화면에 문서뷰어 아이콘이 생기고, 다음부터는 그 아이콘으로 엽니다.</span>
+        </span>
+      </li>
+    </ol>
+
+    <div class="sheet-actions">
+      <button type="button" class="sheet-btn sheet-btn-quiet" id="btnSheetSnooze">오늘 그만 보기</button>
+      <button type="button" class="sheet-btn sheet-btn-main" id="btnSheetClose">닫기</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -857,6 +1126,115 @@
   });
 
   renderRecent();
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
+  const isStandalone = window.navigator.standalone === true ||
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches);
+  const isInApp = /KAKAOTALK|NAVER|Instagram|Line\/|FBAN|FBAV|FB_IAB|DaumApps|Twitter/i.test(ua);
+
+  const SNOOZE_KEY = "docv:install:snoozeUntil";
+  const SESSION_KEY = "docv:install:closed";
+
+  const pill = document.getElementById("btnInstall");
+  const sheet = document.getElementById("iosSheet");
+  const inappNote = document.getElementById("inappNote");
+  const btnClose = document.getElementById("btnSheetClose");
+  const btnX = document.getElementById("btnSheetX");
+  const btnSnooze = document.getElementById("btnSheetSnooze");
+  if (!pill || !sheet || !btnClose || !btnX || !btnSnooze) return;
+
+  let deferredPrompt = null;
+  let lastFocus = null;
+
+  function storeGet(store, key) {
+    try { return store.getItem(key); } catch (_) { return null; }
+  }
+  function storeSet(store, key, value) {
+    try { store.setItem(key, value); } catch (_) {}
+  }
+  function isSnoozed() {
+    return Number(storeGet(localStorage, SNOOZE_KEY) || 0) > Date.now();
+  }
+  function closedThisSession() {
+    return storeGet(sessionStorage, SESSION_KEY) === "1";
+  }
+
+  function openSheet() {
+    lastFocus = document.activeElement;
+    if (isInApp && inappNote) inappNote.classList.remove("hidden");
+    sheet.classList.remove("hidden");
+    document.body.classList.add("sheet-open");
+    btnClose.focus({ preventScroll: true });
+  }
+  function closeSheet(markSession) {
+    if (sheet.classList.contains("hidden")) return;
+    sheet.classList.add("hidden");
+    document.body.classList.remove("sheet-open");
+    if (markSession) storeSet(sessionStorage, SESSION_KEY, "1");
+    if (lastFocus && typeof lastFocus.focus === "function") {
+      lastFocus.focus({ preventScroll: true });
+    }
+  }
+
+  // iPhone · iPad Safari: show the guide sheet and the small install button
+  if (isIOS && !isStandalone) {
+    pill.classList.remove("hidden");
+    if (!isSnoozed() && !closedThisSession()) {
+      window.setTimeout(openSheet, 350);
+    }
+  }
+
+  pill.addEventListener("click", function () {
+    if (isIOS && !isStandalone) {
+      openSheet();
+      return;
+    }
+    if (deferredPrompt) {
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      promptEvent.prompt();
+      if (promptEvent.userChoice && typeof promptEvent.userChoice.then === "function") {
+        promptEvent.userChoice.then(function (choice) {
+          if (choice && choice.outcome === "accepted") pill.classList.add("hidden");
+        }).catch(function () {});
+      }
+    }
+  });
+
+  btnClose.addEventListener("click", function () { closeSheet(true); });
+  btnX.addEventListener("click", function () { closeSheet(true); });
+  btnSnooze.addEventListener("click", function () {
+    const endOfDay = new Date();
+    endOfDay.setHours(24, 0, 0, 0);
+    storeSet(localStorage, SNOOZE_KEY, String(endOfDay.getTime()));
+    storeSet(sessionStorage, SESSION_KEY, "1");
+    closeSheet(false);
+  });
+  sheet.addEventListener("click", function (e) {
+    if (e.target === sheet) closeSheet(true);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSheet(true);
+  });
+
+  // Android · desktop Chromium: one-tap install prompt
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!isStandalone) pill.classList.remove("hidden");
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    pill.classList.add("hidden");
+    closeSheet(false);
+  });
 })();
 </script>
 <script>
