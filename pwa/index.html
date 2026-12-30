@@ -70,7 +70,7 @@
   .wrap {
     max-width: 980px;
     margin: 0 auto;
-    padding: 16px 16px 0;
+    padding: calc(16px + env(safe-area-inset-top)) 16px 0;
   }
 
   /* Header */
@@ -448,7 +448,7 @@
     background: var(--card);
     color: var(--text);
     border-radius: 24px 24px 0 0;
-    padding: 20px 18px calc(16px + env(safe-area-inset-bottom));
+    padding: calc(20px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
     box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
     animation: sheet-up 220ms ease-out;
   }
@@ -457,8 +457,8 @@
     to { transform: none; opacity: 1; }
   }
   @media (min-width: 600px) {
-    .sheet-backdrop { align-items: center; padding: 24px; }
-    .sheet { border-radius: 24px; padding-bottom: 20px; }
+    .sheet-backdrop { align-items: center; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
+    .sheet { border-radius: 24px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .sheet { animation: none; }
@@ -523,6 +523,44 @@
     line-height: 1.5;
     color: var(--text);
   }
+  .inapp-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .inapp-btn {
+    flex: 1;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .inapp-btn:active { transform: scale(0.97); }
+  .inapp-btn-main {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .inapp-btn-quiet {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .inapp-note .inapp-fallback {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .inapp-note .inapp-feedback {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .inapp-note .inapp-feedback:empty { display: none; }
 
   .install-steps {
     list-style: none;
@@ -584,6 +622,35 @@
     line-height: 1.5;
   }
 
+  .step-text .opt-mock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    background: var(--card);
+  }
+  .opt-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--fill-strong);
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: line-through;
+  }
+  .opt-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #E5484D;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
   .sheet-actions {
     display: flex;
     gap: 8px;
@@ -610,11 +677,146 @@
     color: var(--on-key);
   }
 
+  [hidden] { display: none !important; }
   .hidden { display: none !important; }
+
+  /* Yellow arrow guide pointing at the Safari share button (iPhone: bottom center / iPad: top right) */
+  .share-guide {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+  }
+  body.sheet-open .share-guide { display: none !important; }
+  .share-guide .sg-bubble {
+    position: absolute;
+    left: 50%;
+    bottom: calc(126px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 12px;
+    border-radius: 18px;
+    background: #FFD43A;
+    color: #1A1A1A;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), 0 0 0 2px rgba(17, 18, 20, 0.85);
+    pointer-events: auto;
+  }
+  .share-guide .sg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .share-guide .sg-num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    border-radius: 999px;
+    background: #1A1A1A;
+    color: #FFD43A;
+    font-size: 14px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .share-guide .sg-text {
+    min-width: 0;
+    flex: 1;
+  }
+  .share-guide .sg-text b {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .share-guide .sg-text b u {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .share-guide .sg-text small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #4A3B00;
+  }
+  .share-guide .sg-for-ipad { display: none; }
+  .share-guide.is-ipad .sg-for-iphone { display: none; }
+  .share-guide.is-ipad .sg-for-ipad { display: block; }
+  .share-guide .sg-x {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 999px;
+    background: rgba(26, 26, 26, 0.14);
+    color: #1A1A1A;
+    cursor: pointer;
+  }
+  .share-guide .sg-more {
+    display: block;
+    width: 100%;
+    height: 38px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 12px;
+    background: #1A1A1A;
+    color: #FFD43A;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .share-guide .sg-more:active { transform: scale(0.98); }
+  .share-guide .sg-arrow {
+    position: absolute;
+    left: 50%;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: 76px;
+    height: 104px;
+    margin-left: -16px;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+    animation: sg-bob 1.1s ease-in-out infinite;
+  }
+  @keyframes sg-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(9px); }
+  }
+  /* iPad: Safari share button is in the top-right toolbar, so flip the arrow to point up */
+  .share-guide.is-ipad .sg-bubble {
+    left: auto;
+    right: 16px;
+    top: calc(102px + env(safe-area-inset-top));
+    bottom: auto;
+    transform: none;
+  }
+  .share-guide.is-ipad .sg-arrow {
+    left: auto;
+    right: 78px;
+    top: calc(46px + env(safe-area-inset-top));
+    bottom: auto;
+    margin-left: 0;
+    width: 66px;
+    height: 90px;
+    transform: rotate(180deg);
+    animation-name: sg-bob-ipad;
+  }
+  @keyframes sg-bob-ipad {
+    0%, 100% { transform: rotate(180deg) translateY(0); }
+    50% { transform: rotate(180deg) translateY(-9px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .share-guide .sg-arrow { animation: none; }
+  }
 </style>
 <meta name="theme-color" content="#14181F">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="문서뷰어">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -734,49 +936,82 @@
     <div class="inapp-note hidden" id="inappNote" role="alert">
       <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
       <div>
-        <strong>먼저 오른쪽 메뉴에서 ‘Safari로 열기’를 눌러 주세요</strong>
-        <span>지금은 앱 안의 브라우저라서 홈 화면에 추가할 수 없습니다. 앱 오른쪽 위 메뉴(⋯ 또는 ⋮)에서 ‘Safari로 열기’를 누른 뒤 다시 설치해 주세요.</span>
+        <strong>지금은 앱 안의 브라우저입니다</strong>
+        <span>앱 안에서는 홈 화면에 추가할 수 없습니다. 아래 <b>Safari로 열기</b>를 누르거나 주소를 복사해 Safari 주소창에 붙여넣어 주세요.</span>
+        <div class="inapp-actions">
+          <button type="button" class="inapp-btn inapp-btn-main" id="btnOpenSafari">Safari로 열기</button>
+          <button type="button" class="inapp-btn inapp-btn-quiet" id="btnCopyUrl">주소 복사하기</button>
+        </div>
+        <span class="inapp-fallback" id="inappFallback">버튼이 안 열리면 오른쪽 위 ⋯(또는 ⋮) 메뉴에서 ‘Safari로 열기’를 누르거나, 주소를 복사해 Safari 주소창에 붙여넣어 주세요.</span>
+        <span class="inapp-fallback hidden" id="inappAndroidNote">기본 브라우저(Chrome 등)에서 열면 ‘홈 화면에 설치’ 버튼이 나타납니다.</span>
+        <span class="inapp-feedback" id="copyFeedback" aria-live="polite"></span>
       </div>
     </div>
 
-    <ol class="install-steps">
+    <ol class="install-steps" id="installSteps">
       <li>
         <span class="step-num">1</span>
         <span class="step-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a1 1 0 0 0-1-1h-1"/></svg>
         </span>
         <span class="step-text">
-          <b>Safari 하단 가운데 <u>공유 버튼</u> 누르기</b>
-          <span>네모에서 위 화살표가 나오는 버튼입니다. iPad에서는 오른쪽 위에 있습니다.</span>
+          <b>파란 <u>공유 버튼</u>(네모에 위쪽 화살표) 누르기</b>
+          <span>iPhone은 화면 <b>맨 아래 가운데</b>, iPad는 <b>맨 위 오른쪽</b>에 있습니다. 오른쪽 위 검은색 ‘파일 열기’ 버튼과 모양이 비슷하니 파란 공유 버튼을 누르세요.</span>
         </span>
       </li>
       <li>
         <span class="step-num">2</span>
         <span class="step-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
         </span>
         <span class="step-text">
-          <b>목록을 내려 <u>‘홈 화면에 추가’</u> 선택</b>
-          <span>공유 목록을 아래로 내리면 ‘홈 화면에 추가’가 보입니다.</span>
+          <b>‘옵션’은 누르지 말고, 목록을 위로 밀어 올리기</b>
+          <span>앱 아이콘 줄 아래 <u>‘복사’</u> 부분을 손가락으로 위로 쓸어 올리면 ‘홈 화면에 추가’가 나옵니다. 위쪽 ‘옵션’을 눌렀다면 오른쪽 위 ‘완료’로 돌아오세요.</span>
+          <span class="opt-mock" aria-hidden="true"><span class="opt-chip">옵션</span><span class="opt-badge">누르지 마세요</span></span>
         </span>
       </li>
       <li>
         <span class="step-num">3</span>
         <span class="step-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9.5 15.5l2 2 4-4"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
         </span>
         <span class="step-text">
-          <b>오른쪽 위 <u>‘추가’</u> 누르면 완료</b>
-          <span>홈 화면에 문서뷰어 아이콘이 생기고, 다음부터는 그 아이콘으로 엽니다.</span>
+          <b>‘홈 화면에 추가’(네모 안 +) → 오른쪽 위 <u>‘추가’</u> 누르기</b>
+          <span>목록에서 네모 안에 + 모양인 ‘홈 화면에 추가’를 눌러 주세요. 오른쪽 위 ‘추가’를 누르면 완료되고, 다음부터는 홈 화면의 문서뷰어 아이콘으로 엽니다.</span>
         </span>
       </li>
     </ol>
 
     <div class="sheet-actions">
-      <button type="button" class="sheet-btn sheet-btn-quiet" id="btnSheetSnooze">오늘 그만 보기</button>
       <button type="button" class="sheet-btn sheet-btn-main" id="btnSheetClose">닫기</button>
     </div>
   </div>
+</div>
+
+<!-- Yellow arrow guide pointing at the Safari share button (iOS Safari, not installed) -->
+<div class="share-guide hidden" id="shareGuide" aria-live="polite">
+  <div class="sg-bubble" role="status">
+    <div class="sg-row">
+      <span class="sg-num">1</span>
+      <div class="sg-text">
+        <b class="sg-for-iphone">아래 가운데 파란 <u>공유 버튼</u>을 누르세요</b>
+        <b class="sg-for-ipad">맨 위 오른쪽 파란 <u>공유 버튼</u>을 누르세요</b>
+        <small>네모에 위쪽 화살표가 나오는 버튼입니다. 오른쪽 위 검은색 ‘파일 열기’ 버튼이 아닙니다.</small>
+      </div>
+      <button type="button" class="sg-x" id="btnShareGuideX" aria-label="화살표 안내 닫기">
+        <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <button type="button" class="sg-more" id="btnShareGuideMore">3단계 자세히 보기</button>
+  </div>
+  <svg class="sg-arrow" viewBox="0 0 80 110" aria-hidden="true">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M40 10V68" stroke="#1A1A1A" stroke-width="24"/>
+      <path d="M14 64 L40 104 L66 64" stroke="#1A1A1A" stroke-width="24"/>
+      <path d="M40 10V66" stroke="#FFD43A" stroke-width="14"/>
+      <path d="M18 64 L40 98 L62 64" stroke="#FFD43A" stroke-width="14"/>
+    </g>
+  </svg>
 </div>
 
 <script>
@@ -1133,65 +1368,144 @@
   "use strict";
 
   const ua = navigator.userAgent || "";
-  const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+  const isIPad = /iPad/i.test(ua) ||
     ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || isIPad;
   const isStandalone = window.navigator.standalone === true ||
-    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches);
-  const isInApp = /KAKAOTALK|NAVER|Instagram|Line\/|FBAN|FBAV|FB_IAB|DaumApps|Twitter/i.test(ua);
-
-  const SNOOZE_KEY = "docv:install:snoozeUntil";
-  const SESSION_KEY = "docv:install:closed";
+    (typeof window.matchMedia === "function" && (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches
+    ));
+  const isInApp = /KAKAOTALK|NAVER|Instagram|Line\/|FBAN|FBAV|FB_IAB|FB_AN|DaumApps|Twitter|Snapchat|TikTok|musical_ly|YouTube|;\s*wv\)/i.test(ua);
+  const isKakao = /KAKAOTALK/i.test(ua);
 
   const pill = document.getElementById("btnInstall");
   const sheet = document.getElementById("iosSheet");
   const inappNote = document.getElementById("inappNote");
+  const inappFallback = document.getElementById("inappFallback");
+  const inappAndroidNote = document.getElementById("inappAndroidNote");
+  const btnOpenSafari = document.getElementById("btnOpenSafari");
+  const btnCopyUrl = document.getElementById("btnCopyUrl");
+  const copyFeedback = document.getElementById("copyFeedback");
+  const stepsList = document.getElementById("installSteps");
+  const shareGuide = document.getElementById("shareGuide");
+  const btnGuideMore = document.getElementById("btnShareGuideMore");
+  const btnGuideX = document.getElementById("btnShareGuideX");
   const btnClose = document.getElementById("btnSheetClose");
   const btnX = document.getElementById("btnSheetX");
-  const btnSnooze = document.getElementById("btnSheetSnooze");
-  if (!pill || !sheet || !btnClose || !btnX || !btnSnooze) return;
+  if (!pill || !sheet || !btnClose || !btnX) return;
 
   let deferredPrompt = null;
   let lastFocus = null;
+  // Closing hides the guide only for this loaded page; a reload or revisit shows it again.
+  let guideDismissed = false;
 
-  function storeGet(store, key) {
-    try { return store.getItem(key); } catch (_) { return null; }
+  function showGuide() {
+    if (!shareGuide || isInApp || isStandalone || guideDismissed) return;
+    if (sheet && !sheet.classList.contains("hidden")) return;
+    if (isIPad) shareGuide.classList.add("is-ipad");
+    shareGuide.classList.remove("hidden");
   }
-  function storeSet(store, key, value) {
-    try { store.setItem(key, value); } catch (_) {}
-  }
-  function isSnoozed() {
-    return Number(storeGet(localStorage, SNOOZE_KEY) || 0) > Date.now();
-  }
-  function closedThisSession() {
-    return storeGet(sessionStorage, SESSION_KEY) === "1";
+  function hideGuide() {
+    if (shareGuide) shareGuide.classList.add("hidden");
   }
 
   function openSheet() {
     lastFocus = document.activeElement;
-    if (isInApp && inappNote) inappNote.classList.remove("hidden");
+    if (inappNote) inappNote.classList.toggle("hidden", !isInApp);
+    hideGuide();
     sheet.classList.remove("hidden");
     document.body.classList.add("sheet-open");
     btnClose.focus({ preventScroll: true });
   }
-  function closeSheet(markSession) {
+  function closeSheet() {
     if (sheet.classList.contains("hidden")) return;
     sheet.classList.add("hidden");
     document.body.classList.remove("sheet-open");
-    if (markSession) storeSet(sessionStorage, SESSION_KEY, "1");
+    guideDismissed = false;
     if (lastFocus && typeof lastFocus.focus === "function") {
       lastFocus.focus({ preventScroll: true });
     }
+    // After closing the 3-step sheet, the yellow arrow keeps pointing at the share button.
+    if (isIOS && !isInApp && !isStandalone) showGuide();
   }
 
-  // iPhone · iPad Safari: show the guide sheet and the small install button
-  if (isIOS && !isStandalone) {
-    pill.classList.remove("hidden");
-    if (!isSnoozed() && !closedThisSession()) {
+  // --- In-app browsers (KakaoTalk, NAVER, Instagram, Facebook, Line ...) ---
+  function currentUrl() {
+    return location.href.split("#")[0];
+  }
+  function openInBrowser() {
+    const target = currentUrl();
+    const enc = encodeURIComponent(target);
+    let scheme = "";
+    if (isKakao) scheme = "kakaotalk://web/openExternal?url=" + enc;
+    else if (isIOS) scheme = "x-safari-" + target;
+    else scheme = "intent://" + target.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + enc + ";end";
+    if (copyFeedback) copyFeedback.textContent = "여는 중입니다… 안 열리면 오른쪽 위 메뉴(⋯ 또는 ⋮)에서 ‘Safari로 열기’를 눌러 주세요.";
+    try { window.location.href = scheme; } catch (_) {}
+  }
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) { return false; }
+  }
+  function copyLink() {
+    const text = currentUrl();
+    const done = function (ok) {
+      if (!copyFeedback) return;
+      if (ok) {
+        copyFeedback.textContent = "주소를 복사했습니다. Safari 주소창에 붙여넣어 열어 주세요.";
+        if (btnCopyUrl) btnCopyUrl.textContent = "복사됨 ✓";
+        window.setTimeout(function () { if (btnCopyUrl) btnCopyUrl.textContent = "주소 복사하기"; }, 2400);
+      } else {
+        copyFeedback.textContent = "복사가 안 되면 주소창의 주소를 길게 눌러 복사해 주세요: " + text;
+      }
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+  if (btnOpenSafari) btnOpenSafari.addEventListener("click", openInBrowser);
+  if (btnCopyUrl) btnCopyUrl.addEventListener("click", copyLink);
+
+  // --- Entry: iOS Safari (Safari, not installed). Shown on every load; closing lasts until reload. ---
+  if (!isStandalone) {
+    if (isInApp) {
+      pill.classList.remove("hidden");
+      if (!isIOS) {
+        if (stepsList) stepsList.classList.add("hidden");
+        if (inappAndroidNote) inappAndroidNote.classList.remove("hidden");
+        if (btnOpenSafari) btnOpenSafari.textContent = "브라우저로 열기";
+        if (inappFallback) inappFallback.textContent = "버튼이 안 열리면 오른쪽 위 ⋮ 메뉴에서 ‘브라우저로 열기’를 누르거나, 주소를 복사해 브라우저 주소창에 붙여넣어 주세요.";
+      }
       window.setTimeout(openSheet, 350);
+    } else if (isIOS) {
+      pill.classList.remove("hidden");
+      if (isIPad && shareGuide) shareGuide.classList.add("is-ipad");
+      window.setTimeout(function () {
+        if (sheet.classList.contains("hidden")) showGuide();
+      }, 350);
     }
   }
 
   pill.addEventListener("click", function () {
+    if (isInApp) {
+      openSheet();
+      return;
+    }
     if (isIOS && !isStandalone) {
       openSheet();
       return;
@@ -1208,20 +1522,19 @@
     }
   });
 
-  btnClose.addEventListener("click", function () { closeSheet(true); });
-  btnX.addEventListener("click", function () { closeSheet(true); });
-  btnSnooze.addEventListener("click", function () {
-    const endOfDay = new Date();
-    endOfDay.setHours(24, 0, 0, 0);
-    storeSet(localStorage, SNOOZE_KEY, String(endOfDay.getTime()));
-    storeSet(sessionStorage, SESSION_KEY, "1");
-    closeSheet(false);
+  if (btnGuideMore) btnGuideMore.addEventListener("click", openSheet);
+  if (btnGuideX) btnGuideX.addEventListener("click", function () {
+    guideDismissed = true;
+    hideGuide();
   });
+
+  btnClose.addEventListener("click", closeSheet);
+  btnX.addEventListener("click", closeSheet);
   sheet.addEventListener("click", function (e) {
-    if (e.target === sheet) closeSheet(true);
+    if (e.target === sheet) closeSheet();
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeSheet(true);
+    if (e.key === "Escape") closeSheet();
   });
 
   // Android · desktop Chromium: one-tap install prompt
@@ -1233,16 +1546,39 @@
   window.addEventListener("appinstalled", function () {
     deferredPrompt = null;
     pill.classList.add("hidden");
-    closeSheet(false);
+    guideDismissed = true;
+    hideGuide();
+    if (!sheet.classList.contains("hidden")) {
+      sheet.classList.add("hidden");
+      document.body.classList.remove("sheet-open");
+    }
   });
 })();
 </script>
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function () {});
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+
+  // If an older service worker was controlling this page and a new one takes over,
+  // reload once so the fresh page shows instead of a stale cached screen.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    window.location.reload();
   });
-}
+
+  window.addEventListener("load", function () {
+    try {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (reg) {
+        if (typeof reg.update === "function") {
+          reg.update().catch(function () {});
+        }
+      }).catch(function () {});
+    } catch (_) {}
+  });
+})();
 </script>
 </body>
 </html>
