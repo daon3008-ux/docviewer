@@ -621,6 +621,7 @@
     color: var(--quiet);
     line-height: 1.5;
   }
+  .step-text > span strong { font-weight: 700; color: var(--text); }
 
   .step-text .opt-mock {
     display: inline-flex;
@@ -655,6 +656,10 @@
     display: flex;
     gap: 8px;
     margin-top: 16px;
+    position: sticky;
+    bottom: 0;
+    padding: 8px 0 2px;
+    background: var(--card);
   }
   .sheet-btn {
     flex: 1;
@@ -957,7 +962,7 @@
         </span>
         <span class="step-text">
           <b>파란 <u>공유 버튼</u>(네모에 위쪽 화살표) 누르기</b>
-          <span>iPhone은 화면 <b>맨 아래 가운데</b>, iPad는 <b>맨 위 오른쪽</b>에 있습니다. 오른쪽 위 검은색 ‘파일 열기’ 버튼과 모양이 비슷하니 파란 공유 버튼을 누르세요.</span>
+          <span>iPhone은 화면 <strong>맨 아래 가운데</strong>, iPad는 <strong>맨 위 오른쪽</strong>에 있습니다. 오른쪽 위 검은색 ‘파일 열기’ 버튼과 모양이 비슷하니 파란 공유 버튼을 누르세요.</span>
         </span>
       </li>
       <li>
@@ -978,7 +983,7 @@
         </span>
         <span class="step-text">
           <b>‘홈 화면에 추가’(네모 안 +) → 오른쪽 위 <u>‘추가’</u> 누르기</b>
-          <span>목록에서 네모 안에 + 모양인 ‘홈 화면에 추가’를 눌러 주세요. 오른쪽 위 ‘추가’를 누르면 완료되고, 다음부터는 홈 화면의 문서뷰어 아이콘으로 엽니다.</span>
+          <span>목록에서 네모 안에 + 모양인 ‘홈 화면에 추가’를 누르고, 오른쪽 위 ‘추가’를 누르면 완료됩니다. 다음부터는 홈 화면의 문서뷰어 아이콘으로 엽니다.</span>
         </span>
       </li>
     </ol>
