@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>대구병원정보 — Android 앱 설치 · 테스트판</title>
-<meta name="description" content="대구병원정보 Android 앱 테스트판 다운로드. 공공데이터포털 · 국립중앙의료원 데이터로 대구 병·의원·약국·응급실·보건소 5,544곳의 진료시간과 연락처를 확인합니다.">
+<title>대구병원정보</title>
+<meta name="description" content="대구병원정보 Android 앱과 iPhone·iPad 웹앱 다운로드. 공공데이터포털 · 국립중앙의료원 데이터로 대구 병·의원·약국·응급실·보건소 5,544곳의 진료시간과 연락처를 확인합니다.">
 <meta name="theme-color" content="#F2F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#06201E" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="./icon-192.png">
@@ -24,6 +24,7 @@
     --accent-text: #0B5E58;
     --accent-soft: #E0F2EF;
     --shadow: 0 1px 2px rgba(14, 46, 42, .05), 0 12px 30px rgba(14, 46, 42, .08);
+    --shadow-pick: 0 0 0 3px rgba(15, 118, 110, .22), 0 12px 30px rgba(14, 46, 42, .10);
     --radius: 20px;
   }
   @media (prefers-color-scheme: dark) {
@@ -38,6 +39,7 @@
       --accent-text: #6EE7D8;
       --accent-soft: rgba(20, 184, 166, .15);
       --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 32px rgba(0, 0, 0, .35);
+      --shadow-pick: 0 0 0 3px rgba(20, 184, 166, .30), 0 14px 32px rgba(0, 0, 0, .40);
     }
   }
 
@@ -105,6 +107,11 @@
     line-height: 1.5;
   }
 
+  .cards {
+    display: flex;
+    flex-direction: column;
+  }
+
   .card {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -113,6 +120,40 @@
     padding: 18px 16px;
     margin-bottom: 14px;
   }
+  .card.is-pick {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-pick);
+  }
+  body.is-ios .card-ios { order: -1; }
+  body.is-android .card-android { order: -1; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 12px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--accent-text);
+  }
+  .pick {
+    margin: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .pick[hidden] { display: none; }
 
   .dl {
     display: flex;
@@ -149,8 +190,8 @@
   }
 
   .sha {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 12px;
+    padding-top: 10px;
     border-top: 1px solid var(--line);
   }
   .sha summary {
@@ -200,9 +241,14 @@
     color: var(--muted);
   }
 
-  h2 {
-    margin: 0 0 12px;
-    font-size: 15px;
+  .how {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .how h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
     font-weight: 800;
     line-height: 1.4;
     color: var(--accent-text);
@@ -212,13 +258,13 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 11px;
+    gap: 10px;
     counter-reset: step;
   }
   .steps li {
     position: relative;
-    padding-left: 34px;
-    font-size: 15px;
+    padding-left: 32px;
+    font-size: 14.5px;
     line-height: 1.55;
     counter-increment: step;
   }
@@ -227,8 +273,8 @@
     position: absolute;
     left: 0;
     top: 1px;
-    width: 24px;
-    height: 24px;
+    width: 23px;
+    height: 23px;
     border-radius: 50%;
     background: var(--accent-soft);
     color: var(--accent-text);
@@ -240,6 +286,12 @@
     line-height: 1;
   }
   .steps b { font-weight: 700; }
+  .steps small {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
 
   .source {
     margin: 18px 0 0;
@@ -271,30 +323,68 @@
   <header class="hero">
     <img class="app-icon" src="./icon-192.png" width="76" height="76" alt="대구병원정보 앱 아이콘">
     <h1>대구병원정보</h1>
-    <p class="badge">Android 앱 설치 · 테스트판</p>
+    <p class="badge">Android 앱 · iPhone 웹앱</p>
   </header>
 
-  <section class="card" aria-label="앱 다운로드">
-    <a class="dl" href="./daegu-hospital.apk" download="daegu-hospital.apk"><span>Android 앱 다운로드</span> <span class="dl-file">(daegu-hospital.apk)</span></a>
-    <p class="meta">514 KB · v1.1.0 · Android 8.0 이상</p>
-    <details class="sha">
-      <summary>SHA-256 확인</summary>
-      <p class="sha-hash">d7600297c23836d72db1e72008d4eac1ba81b4edb29ece551be54c65b4e54e5b</p>
-      <p class="sha-note">다운로드한 파일의 SHA-256이 위 값과 같으면 원본 그대로입니다.</p>
-    </details>
-  </section>
+  <div class="cards">
+    <section class="card card-android" id="android" aria-label="Android 앱">
+      <div class="card-head">
+        <h2>Android</h2>
+        <p class="pick" hidden>이 기기에 맞음</p>
+      </div>
+      <a class="dl" href="./hospital.apk" download="hospital.apk"><span>Android 앱 다운로드</span> <span class="dl-file">(hospital.apk)</span></a>
+      <p class="meta">514 KB · v1.2.0 · Android 8.0 이상 · 테스트판</p>
+      <details class="sha">
+        <summary>SHA-256 확인</summary>
+        <p class="sha-hash">f2cc95f2692f823cbf1cc5f4c5ece8d8be8c49db4971f81ae0c171d6681fcf95</p>
+        <p class="sha-note">526,071 바이트 · 다운로드한 파일의 SHA-256이 위 값과 같으면 원본 그대로입니다.</p>
+      </details>
+      <div class="how">
+        <h3>설치 방법</h3>
+        <ol class="steps">
+          <li>다운로드 폴더에서 <b>hospital.apk</b> 실행</li>
+          <li>「출처를 알 수 없는 앱」 설치 허용을 묻는 창이 나오면 <b>허용</b></li>
+          <li>설치가 끝나면 <b>대구병원정보</b> 앱 열기</li>
+        </ol>
+      </div>
+    </section>
 
-  <section class="card" aria-label="설치 방법">
-    <h2>설치 방법</h2>
-    <ol class="steps">
-      <li>다운로드 폴더에서 <b>daegu-hospital.apk</b> 실행</li>
-      <li>「출처를 알 수 없는 앱」 설치 허용을 묻는 창이 나오면 <b>허용</b></li>
-      <li>설치가 끝나면 <b>대구병원정보</b> 앱 열기</li>
-    </ol>
-  </section>
+    <section class="card card-ios" id="ios" aria-label="iPhone·iPad 웹앱">
+      <div class="card-head">
+        <h2>iPhone · iPad</h2>
+        <p class="pick" hidden>이 기기에 맞음</p>
+      </div>
+      <a class="dl" href="./pwa/"><span>iPhone 웹앱 열기</span></a>
+      <p class="meta">Safari에서 열기 · 설치 파일 없음</p>
+      <div class="how">
+        <h3>홈 화면에 추가하면 앱처럼 열립니다</h3>
+        <ol class="steps">
+          <li>Safari로 위 버튼을 눌러 엽니다<small>카카오톡·네이버 앱 안에서 열면 설치할 수 없습니다</small></li>
+          <li>아래 <b>공유 버튼</b>(네모에 위쪽 화살표) → <b>홈 화면에 추가</b> → <b>추가</b></li>
+          <li>홈 화면의 <b>대구병원정보</b> 아이콘으로 엽니다</li>
+        </ol>
+      </div>
+    </section>
+  </div>
 
   <p class="source">출처 : 공공데이터포털 · 국립중앙의료원<span>대구 병·의원·약국·응급실·보건소 5,544곳</span></p>
   <p class="foot">문의 · <a href="mailto:daon3008@gmail.com">daon3008@gmail.com</a></p>
 </main>
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var iPad = /iPad/i.test(ua) || ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
+  var ios = /iPhone|iPad|iPod/i.test(ua) || iPad;
+  var android = /Android/i.test(ua);
+  if (!ios && !android) return;
+  var pickId = ios ? "ios" : "android";
+  document.body.classList.add(ios ? "is-ios" : "is-android");
+  var el = document.getElementById(pickId);
+  if (!el) return;
+  el.classList.add("is-pick");
+  var tag = el.querySelector(".pick");
+  if (tag) tag.hidden = false;
+})();
+</script>
 </body>
 </html>
