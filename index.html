@@ -467,12 +467,12 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
               Android APK 다운로드
             </a>
-            <button class="btn btn-slate" id="heroBtnIos" type="button" disabled style="opacity:0.65;cursor:not-allowed;">
+            <a class="btn btn-slate" id="heroBtnIos" href="./pwa/">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
-              iPhone·iPad (테스트 중 · 추후 공개)
-            </button>
+              iPhone·iPad 웹앱 열기
+            </a>
           </div>
-          <p class="cta-note">Android 8.0 이상 · APK 33.5 MB &nbsp;|&nbsp; iPhone·iPad 버전은 테스트 완료 후 공개 예정입니다.</p>
+          <p class="cta-note">Android 8.0 이상 · APK 33.5 MB &nbsp;|&nbsp; iPhone·iPad는 Safari → 공유 → 홈 화면에 추가로 설치합니다.</p>
         </div>
 
         <div class="hero-art" aria-hidden="true">
@@ -589,10 +589,8 @@
             </div>
           </header>
 
-          <button class="btn btn-slate btn-block" type="button" disabled style="opacity:0.7;cursor:not-allowed;">
-            테스트 중 · 추후 공개 예정
-          </button>
-          <p class="platform-note">iPhone·iPad 웹앱 버전은 현재 내부 테스트 중입니다. 검증이 끝나면 이 버튼으로 바로 공개됩니다.</p>
+          <a class="btn btn-slate btn-block" href="./pwa/">웹앱 바로 열기</a>
+          <p class="platform-note">Safari에서 열어 <b>공유 → 홈 화면에 추가</b>로 설치합니다.</p>
 
           <div class="filebox">
             <dl class="kv">
@@ -936,18 +934,40 @@
 (function () {
   var ua = navigator.userAgent || "";
   var isAndroid = /Android/i.test(ua);
-  if (!isAndroid) return;
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-  var cardA = document.getElementById("android");
-  if (cardA) {
-    cardA.classList.add("is-recommended");
-    var h3 = cardA.querySelector("h3");
+  function recommend(cardId) {
+    var card = document.getElementById(cardId);
+    if (!card) return;
+    card.classList.add("is-recommended");
+    var h3 = card.querySelector("h3");
     if (h3 && !h3.querySelector(".rec-badge")) {
       var badge = document.createElement("span");
       badge.className = "rec-badge";
       badge.textContent = "내 기기 추천";
       h3.appendChild(badge);
     }
+  }
+
+  if (isIOS) {
+    recommend("ios");
+    var row = document.getElementById("heroCtaRow");
+    var iosBtn = document.getElementById("heroBtnIos");
+    var androidBtn = document.getElementById("heroBtnAndroid");
+    if (row && iosBtn && androidBtn) {
+      if (androidBtn.parentNode === row) {
+        row.insertBefore(iosBtn, androidBtn);
+      }
+      iosBtn.classList.remove("btn-slate");
+      iosBtn.classList.add("btn-primary");
+      androidBtn.classList.remove("btn-primary");
+      androidBtn.classList.add("btn-slate");
+    }
+    return;
+  }
+
+  if (isAndroid) {
+    recommend("android");
   }
 })();
 </script>
