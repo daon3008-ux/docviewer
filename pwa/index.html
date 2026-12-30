@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>문서뷰어</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F6;
+    --fill-strong: #E5E8EE;
+    --text: #111214;
+    --quiet: #636871;
+    --faint: #8F96A0;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --accent-bg: rgba(29, 91, 214, 0.12);
+    --accent: #1D5BD6;
+    --hl: #FFE58F;
+    --hl-text: #111214;
+    --radius-card: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --fill-strong: rgba(255, 255, 255, 0.14);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #7A808D;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --accent-bg: rgba(122, 167, 255, 0.18);
+      --accent: #7AA7FF;
+      --hl: #8A6D00;
+      --hl-text: #FFFFFF;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100vh;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .glyph {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .glyph-sm { width: 16px; height: 16px; }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 16px 0;
+  }
+
+  /* Header */
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+    white-space: nowrap;
+  }
+  .btn-primary:active { transform: scale(0.96); }
+
+  .btn-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-chip:active { transform: scale(0.96); }
+  .btn-chip.is-active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Drop zone */
+  .drop-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    border: 1.5px dashed var(--faint);
+    transition: background 140ms ease-out, border-color 140ms ease-out;
+    margin-bottom: 14px;
+  }
+  .drop-card.dragover {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+  }
+  .drop-card h2 {
+    margin: 8px 0 4px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .drop-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .format-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .fmt-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--quiet);
+    background: var(--fill);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* Viewer Card */
+  .viewer-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .viewer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--fill);
+  }
+  .file-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .file-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-meta {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: var(--card);
+  }
+  .search-input {
+    flex: 1;
+    min-width: 140px;
+    height: 36px;
+    border: none;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    padding: 0 13px;
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  .viewer-body {
+    padding: 14px 16px 20px;
+    overflow-x: auto;
+    min-height: 220px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  /* Text / Code */
+  .code-view {
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .code-lines {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    line-height: 1.55;
+  }
+  .code-line { display: table-row; }
+  .line-no {
+    display: table-cell;
+    width: 1%;
+    padding-right: 12px;
+    text-align: right;
+    color: var(--faint);
+    user-select: none;
+    vertical-align: top;
+    font-size: 0.9em;
+  }
+  .line-txt {
+    display: table-cell;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  mark.hl {
+    background: var(--hl);
+    color: var(--hl-text);
+    border-radius: 3px;
+    padding: 0 1px;
+  }
+
+  /* Markdown */
+  .md-view {
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .md-view h1, .md-view h2, .md-view h3 {
+    margin: 1em 0 0.45em;
+    line-height: 1.3;
+  }
+  .md-view h1:first-child, .md-view h2:first-child { margin-top: 0; }
+  .md-view p { margin: 0 0 0.7em; }
+  .md-view code {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    background: var(--fill);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.9em;
+  }
+  .md-view pre {
+    background: var(--fill);
+    padding: 12px;
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: 13px;
+  }
+  .md-view blockquote {
+    margin: 0.6em 0;
+    padding: 6px 12px;
+    border-left: 3px solid var(--faint);
+    color: var(--quiet);
+  }
+  .md-view ul { padding-left: 20px; margin: 0.4em 0 0.8em; }
+
+  /* CSV table */
+  .tbl-wrap { overflow-x: auto; }
+  table.csv-tbl {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+  }
+  table.csv-tbl th, table.csv-tbl td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--fill-strong);
+    white-space: nowrap;
+  }
+  table.csv-tbl th {
+    background: var(--fill);
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+  }
+
+  /* Image */
+  .img-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+    overflow: auto;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .img-stage img {
+    max-width: 100%;
+    height: auto;
+    transition: transform 150ms ease-out;
+    transform-origin: center;
+    border-radius: 6px;
+  }
+
+  /* PDF */
+  .pdf-frame {
+    width: 100%;
+    height: 66vh;
+    border: none;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+
+  /* Notice box for unsupported binary formats */
+  .info-box {
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .info-box strong {
+    display: block;
+    color: var(--text);
+    font-size: 15.5px;
+    margin-bottom: 6px;
+  }
+
+  /* Recent Card */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .recent-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    font-size: 13.5px;
+  }
+  .recent-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .recent-meta {
+    font-size: 12px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+
+  .hidden { display: none !important; }
+</style>
+<meta name="theme-color" content="#14181F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="문서뷰어">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="glyph-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1 class="title">문서뷰어</h1>
+      <p class="sub">문서 · 표 · 로그 · 이미지 · PDF 빠른 열람</p>
+    </div>
+    <button type="button" class="btn-primary" id="btnPick">
+      <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+      파일 열기
+    </button>
+    <input type="file" id="fileInput" class="hidden" accept=".txt,.md,.log,.json,.xml,.csv,.tsv,.yaml,.yml,.ini,.conf,.cfg,.sh,.bat,.ps1,.py,.js,.ts,.html,.css,.sql,.pdf,image/*">
+  </header>
+
+  <div class="drop-card" id="dropZone">
+    <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--quiet);margin-bottom:2px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+    <h2>파일을 선택하거나 여기로 끌어다 놓으세요</h2>
+    <p>서버로 전송하지 않고 기기 안에서 바로 열어 봅니다.</p>
+    <div class="format-row">
+      <span class="fmt-pill">TXT · MD · LOG</span>
+      <span class="fmt-pill">CSV · TSV 표</span>
+      <span class="fmt-pill">JSON · XML · YAML</span>
+      <span class="fmt-pill">이미지</span>
+      <span class="fmt-pill">PDF</span>
+    </div>
+  </div>
+
+  <!-- Active Viewer -->
+  <section class="viewer-card hidden" id="viewerCard">
+    <div class="viewer-bar">
+      <div class="file-info">
+        <div class="file-name" id="vFileName">-</div>
+        <div class="file-meta" id="vFileMeta">-</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-chip" id="btnDownload" style="display:none;">
+          <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-download"></use></svg>
+          저장
+        </button>
+        <button type="button" class="btn-chip" id="btnCloseDoc" aria-label="문서 닫기">
+          <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-x"></use></svg>
+          닫기
+        </button>
+      </div>
+    </div>
+
+    <!-- Text / Table toolbar -->
+    <div class="toolbar hidden" id="textToolbar">
+      <input type="text" class="search-input" id="docSearch" placeholder="문서 내 검색">
+      <span id="matchCount" style="font-size:12px;color:var(--quiet);white-space:nowrap;"></span>
+      <button type="button" class="btn-chip is-active" id="btnModePretty">보기</button>
+      <button type="button" class="btn-chip" id="btnModeRaw">원문</button>
+      <button type="button" class="btn-chip" id="btnFontDec">가-</button>
+      <button type="button" class="btn-chip" id="btnFontInc">가+</button>
+    </div>
+
+    <!-- Image toolbar -->
+    <div class="toolbar hidden" id="imgToolbar">
+      <button type="button" class="btn-chip" id="btnZoomOut">축소</button>
+      <span id="zoomLabel" style="font-size:12.5px;font-weight:600;color:var(--quiet);min-width:44px;text-align:center;">100%</span>
+      <button type="button" class="btn-chip" id="btnZoomIn">확대</button>
+      <button type="button" class="btn-chip" id="btnRotate">90° 회전</button>
+      <button type="button" class="btn-chip" id="btnImgReset">원래대로</button>
+    </div>
+
+    <div class="viewer-body" id="viewerBody"></div>
+  </section>
+
+  <!-- Recent file log (metadata only) -->
+  <section class="card" id="recentCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <h2 class="card-title" style="margin:0;">최근 열어 본 문서</h2>
+      <button type="button" class="btn-chip" id="btnClearRecent" style="height:30px;font-size:12px;">기록 비우기</button>
+    </div>
+    <div id="recentList"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">지원 안내</h2>
+    <p style="margin:0;font-size:13.5px;line-height:1.55;color:var(--quiet);">
+      - <strong>HWP · HWPX · Word · Excel</strong> 같은 오피스/한글 파일은 오프라인 단독 화면에서 직접 변환되지 않습니다.
+      해당 문서는 Android 앱(문서뷰어)에서 열어 확인해 주세요.<br>
+      - 열었던 파일 내용은 보안상 저장소에 남기지 않고 <strong>파일 이름·크기·시간</strong>만 최근 기록에 남깁니다.
+    </p>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const RECENT_KEY = "docv:recent:list";
+  let currentFile = null;
+  let currentText = "";
+  let currentObjectUrl = null;
+  let currentKind = ""; // text, md, csv, json, image, pdf, unsupported
+  let viewMode = "pretty"; // pretty | raw
+  let fontSize = 13.5;
+  let imgZoom = 1;
+  let imgRot = 0;
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function fmtSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+  function fmtNow() {
+    const d = new Date();
+    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function detectKind(file) {
+    const name = (file.name || "").toLowerCase();
+    const ext = name.includes(".") ? name.split(".").pop() : "";
+    if (file.type.startsWith("image/") || ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"].includes(ext)) return "image";
+    if (file.type === "application/pdf" || ext === "pdf") return "pdf";
+    if (["hwp", "hwpx", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "zip", "7z"].includes(ext)) return "unsupported";
+    if (["csv", "tsv"].includes(ext)) return "csv";
+    if (ext === "md") return "md";
+    if (ext === "json") return "json";
+    return "text";
+  }
+
+  function saveRecent(file) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (_) {}
+    list = list.filter((x) => x.name !== file.name);
+    list.unshift({ name: file.name, size: fmtSize(file.size), time: fmtNow() });
+    list = list.slice(0, 12);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+    renderRecent();
+  }
+  function renderRecent() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (_) {}
+    const wrap = document.getElementById("recentList");
+    if (!list.length) {
+      wrap.innerHTML = `<p style="margin:4px 0 0;font-size:13px;color:var(--quiet);">아직 열어 본 문서가 없습니다.</p>`;
+      return;
+    }
+    wrap.innerHTML = list.map((x) => `
+      <div class="recent-row">
+        <span class="recent-name">${escapeHtml(x.name)}</span>
+        <span class="recent-meta">${escapeHtml(x.size)} · ${escapeHtml(x.time)}</span>
+      </div>
+    `).join("");
+  }
+
+  function highlightText(raw, query) {
+    if (!query) return { html: escapeHtml(raw), count: 0 };
+    const lower = raw.toLowerCase();
+    const ql = query.toLowerCase();
+    let idx = 0;
+    let count = 0;
+    let out = "";
+    while (true) {
+      const found = lower.indexOf(ql, idx);
+      if (found === -1) {
+        out += escapeHtml(raw.slice(idx));
+        break;
+      }
+      out += escapeHtml(raw.slice(idx, found));
+      out += `<mark class="hl">${escapeHtml(raw.slice(found, found + query.length))}</mark>`;
+      count++;
+      idx = found + query.length;
+    }
+    return { html: out, count };
+  }
+
+  function parseCsv(text, sep) {
+    const rows = [];
+    let row = [];
+    let cur = "";
+    let inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQ) {
+        if (ch === '"' && next === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === sep) { row.push(cur); cur = ""; }
+        else if (ch === "\r" && next === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; i++; }
+        else if (ch === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+        else cur += ch;
+      }
+    }
+    if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  function renderMarkdown(md) {
+    const lines = md.replace(/\r\n/g, "\n").split("\n");
+    let html = "";
+    let inCode = false;
+    let inList = false;
+    for (const line of lines) {
+      if (line.trim().startsWith("```")) {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += inCode ? "</code></pre>" : "<pre><code>";
+        inCode = !inCode;
+        continue;
+      }
+      if (inCode) { html += escapeHtml(line) + "\n"; continue; }
+      const esc = (s) => escapeHtml(s)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+      if (/^#{1,3}\s+/.test(line)) {
+        if (inList) { html += "</ul>"; inList = false; }
+        const lvl = line.match(/^#+/)[0].length;
+        html += `<h${lvl}>${esc(line.replace(/^#{1,3}\s+/, ""))}</h${lvl}>`;
+      } else if (/^>\s?/.test(line)) {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<blockquote>${esc(line.replace(/^>\s?/, ""))}</blockquote>`;
+      } else if (/^[-*]\s+/.test(line)) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += `<li>${esc(line.replace(/^[-*]\s+/, ""))}</li>`;
+      } else if (line.trim() === "") {
+        if (inList) { html += "</ul>"; inList = false; }
+      } else {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<p>${esc(line)}</p>`;
+      }
+    }
+    if (inList) html += "</ul>";
+    if (inCode) html += "</code></pre>";
+    return html;
+  }
+
+  function renderTextBody() {
+    const body = document.getElementById("viewerBody");
+    const q = document.getElementById("docSearch").value.trim();
+    const matchEl = document.getElementById("matchCount");
+    let totalMatches = 0;
+
+    if (viewMode === "pretty" && currentKind === "csv") {
+      const sep = (currentFile.name || "").toLowerCase().endsWith(".tsv") ? "\t" : ",";
+      const rows = parseCsv(currentText.replace(/^\uFEFF/, ""), sep).slice(0, 500);
+      if (!rows.length) { body.innerHTML = `<p>빈 파일입니다.</p>`; matchEl.textContent = ""; return; }
+      const head = rows[0].map((c) => {
+        const h = highlightText(c, q); totalMatches += h.count;
+        return `<th>${h.html}</th>`;
+      }).join("");
+      const bodyRows = rows.slice(1).map((r) => `<tr>${r.map((c) => {
+        const h = highlightText(c, q); totalMatches += h.count;
+        return `<td>${h.html}</td>`;
+      }).join("")}</tr>`).join("");
+      body.innerHTML = `<div class="tbl-wrap"><table class="csv-tbl" style="font-size:${fontSize}px"><thead><tr>${head}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+      matchEl.textContent = q ? `${totalMatches}건` : `${rows.length - 1}행`;
+      return;
+    }
+
+    if (viewMode === "pretty" && currentKind === "md" && !q) {
+      body.innerHTML = `<div class="md-view" style="font-size:${Math.max(13, fontSize)}px">${renderMarkdown(currentText)}</div>`;
+      matchEl.textContent = "";
+      return;
+    }
+
+    let txt = currentText;
+    if (viewMode === "pretty" && currentKind === "json") {
+      try { txt = JSON.stringify(JSON.parse(currentText), null, 2); } catch (_) {}
+    }
+
+    const lines = txt.split(/\r?\n/);
+    const maxLines = Math.min(lines.length, 3000);
+    let html = `<div class="code-lines" style="font-size:${fontSize}px">`;
+    for (let i = 0; i < maxLines; i++) {
+      const h = highlightText(lines[i], q);
+      totalMatches += h.count;
+      html += `<div class="code-line"><span class="line-no">${i + 1}</span><span class="line-txt">${h.html || " "}</span></div>`;
+    }
+    html += `</div>`;
+    if (lines.length > maxLines) {
+      html += `<p style="font-size:12.5px;color:var(--quiet);margin-top:10px;">전체 ${lines.length.toLocaleString()}줄 중 앞 3,000줄만 표시했습니다.</p>`;
+    }
+    body.innerHTML = html;
+    matchEl.textContent = q ? `${totalMatches}건` : `${lines.length}줄`;
+  }
+
+  function applyImgTransform() {
+    const img = document.getElementById("previewImg");
+    if (img) img.style.transform = `scale(${imgZoom}) rotate(${imgRot}deg)`;
+    document.getElementById("zoomLabel").textContent = `${Math.round(imgZoom * 100)}%`;
+  }
+
+  function openFile(file) {
+    if (!file) return;
+    if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+    currentFile = file;
+    currentKind = detectKind(file);
+    saveRecent(file);
+
+    document.getElementById("viewerCard").classList.remove("hidden");
+    document.getElementById("vFileName").textContent = file.name;
+    document.getElementById("vFileMeta").textContent = `${fmtSize(file.size)} · ${file.type || "파일"}`;
+    document.getElementById("docSearch").value = "";
+
+    const textBar = document.getElementById("textToolbar");
+    const imgBar = document.getElementById("imgToolbar");
+    const dlBtn = document.getElementById("btnDownload");
+    textBar.classList.add("hidden");
+    imgBar.classList.add("hidden");
+    dlBtn.style.display = "none";
+
+    const body = document.getElementById("viewerBody");
+
+    if (currentKind === "image") {
+      currentObjectUrl = URL.createObjectURL(file);
+      imgZoom = 1;
+      imgRot = 0;
+      imgBar.classList.remove("hidden");
+      body.innerHTML = `<div class="img-stage"><img id="previewImg" src="${currentObjectUrl}" alt="${escapeHtml(file.name)}"></div>`;
+      applyImgTransform();
+      return;
+    }
+
+    if (currentKind === "pdf") {
+      currentObjectUrl = URL.createObjectURL(file);
+      dlBtn.style.display = "inline-flex";
+      body.innerHTML = `
+        <iframe class="pdf-frame" src="${currentObjectUrl}" title="${escapeHtml(file.name)}"></iframe>
+        <p style="margin:8px 0 0;font-size:12.5px;color:var(--quiet);">
+          휴대폰 화면에서 PDF가 빈 화면으로 보이면 오른쪽 위 <strong>저장</strong> 버튼으로 기기 뷰어에서 열어 주세요.
+        </p>
+      `;
+      return;
+    }
+
+    if (currentKind === "unsupported") {
+      body.innerHTML = `
+        <div class="info-box">
+          <strong>이 형식은 오프라인 뷰어에서 직접 열 수 없습니다</strong>
+          HWP · HWPX · Word · Excel · 압축 파일은 전용 프로그램이나 변환이 필요합니다.<br>
+          해당 파일은 Android 앱(문서뷰어)에서 열어 확인해 주세요.
+        </div>
+      `;
+      return;
+    }
+
+    // Text-based formats
+    const reader = new FileReader();
+    reader.onload = () => {
+      currentText = String(reader.result || "");
+      viewMode = (currentKind === "csv" || currentKind === "md" || currentKind === "json") ? "pretty" : "raw";
+      document.getElementById("btnModePretty").classList.toggle("is-active", viewMode === "pretty");
+      document.getElementById("btnModeRaw").classList.toggle("is-active", viewMode === "raw");
+      document.getElementById("btnModePretty").classList.toggle("hidden", currentKind === "text");
+      textBar.classList.remove("hidden");
+      renderTextBody();
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  // Events
+  const fileInput = document.getElementById("fileInput");
+  document.getElementById("btnPick").addEventListener("click", () => fileInput.click());
+  document.getElementById("dropZone").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) openFile(f);
+    e.target.value = "";
+  });
+
+  const dz = document.getElementById("dropZone");
+  ["dragenter", "dragover"].forEach((ev) => {
+    dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+  });
+  ["dragleave", "drop"].forEach((ev) => {
+    dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("dragover"); });
+  });
+  dz.addEventListener("drop", (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) openFile(f);
+  });
+
+  document.getElementById("btnCloseDoc").addEventListener("click", () => {
+    document.getElementById("viewerCard").classList.add("hidden");
+    if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+    currentFile = null;
+    currentText = "";
+  });
+
+  document.getElementById("btnDownload").addEventListener("click", () => {
+    if (!currentObjectUrl || !currentFile) return;
+    const a = document.createElement("a");
+    a.href = currentObjectUrl;
+    a.download = currentFile.name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => document.body.removeChild(a), 200);
+  });
+
+  document.getElementById("docSearch").addEventListener("input", renderTextBody);
+  document.getElementById("btnModePretty").addEventListener("click", () => {
+    viewMode = "pretty";
+    document.getElementById("btnModePretty").classList.add("is-active");
+    document.getElementById("btnModeRaw").classList.remove("is-active");
+    renderTextBody();
+  });
+  document.getElementById("btnModeRaw").addEventListener("click", () => {
+    viewMode = "raw";
+    document.getElementById("btnModeRaw").classList.add("is-active");
+    document.getElementById("btnModePretty").classList.remove("is-active");
+    renderTextBody();
+  });
+  document.getElementById("btnFontInc").addEventListener("click", () => {
+    fontSize = Math.min(22, fontSize + 1.5);
+    renderTextBody();
+  });
+  document.getElementById("btnFontDec").addEventListener("click", () => {
+    fontSize = Math.max(10.5, fontSize - 1.5);
+    renderTextBody();
+  });
+
+  document.getElementById("btnZoomIn").addEventListener("click", () => { imgZoom = Math.min(4, imgZoom + 0.25); applyImgTransform(); });
+  document.getElementById("btnZoomOut").addEventListener("click", () => { imgZoom = Math.max(0.5, imgZoom - 0.25); applyImgTransform(); });
+  document.getElementById("btnRotate").addEventListener("click", () => { imgRot = (imgRot + 90) % 360; applyImgTransform(); });
+  document.getElementById("btnImgReset").addEventListener("click", () => { imgZoom = 1; imgRot = 0; applyImgTransform(); });
+
+  document.getElementById("btnClearRecent").addEventListener("click", () => {
+    localStorage.removeItem(RECENT_KEY);
+    renderRecent();
+  });
+
+  renderRecent();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
