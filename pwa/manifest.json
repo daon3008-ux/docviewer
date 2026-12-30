@@ -1,5 +1,5 @@
 {
-  "name": "우영훈 문서뷰어",
+  "name": "문서뷰어",
   "short_name": "문서뷰어",
   "start_url": "./index.html",
   "display": "standalone",

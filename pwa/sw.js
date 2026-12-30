@@ -1,11 +1,11 @@
-// 우영훈 문서뷰어 — 서비스 워커 (docviewer-v4: 전체 문서 엔진 통합용)
+// 문서뷰어 — 서비스 워커 (docviewer-v5: 타이틀 변경·아이폰 상단 여백·파일 열기 호환성·폴리필)
 //
 // 전체 엔진은 약 81MB(한글 WASM 29MB 포함)라서 install 때 한꺼번에 precache하지 않습니다.
-//  - install: 앱 셸(index.html, manifest, 아이콘, app.css, app.js, guide.css, guide.js, register-sw.js)만 가볍게 precache
+//  - install: 앱 셸(index.html, manifest, 아이콘, app.css, app.js, polyfills.js, guide.css, guide.js, register-sw.js)만 가볍게 precache
 //  - HTML · JS · CSS · manifest: 네트워크 우선(온라인에서는 항상 최신을 받고, 받은 응답을 캐시에 갱신)
 //  - vendor/ · chunks/ · fonts/ · hwp.worker.js · licenses.txt: 요청이 오면 캐시에 저장하고 다음부터는 캐시 우선
 //    (한글 WASM·글꼴처럼 크고 바뀌지 않는 자산이라 한 번 받으면 다시 내려받지 않음)
-const VERSION = "docviewer-v4";
+const VERSION = "docviewer-v5";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 const SCOPE_URL = new URL("./", self.location).href;
@@ -20,6 +20,7 @@ const SHELL_ASSETS = [
   "./icon-512.png",
   "./app.css",
   "./app.js",
+  "./polyfills.js",
   "./guide.css",
   "./guide.js",
   "./register-sw.js"

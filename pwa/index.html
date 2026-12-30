@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
-<title>우영훈 문서뷰어</title>
+<title>문서뷰어</title>
 <meta name="theme-color" content="#14181F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="우영훈 문서뷰어">
+<meta name="apple-mobile-web-app-title" content="문서뷰어">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="app.css">
@@ -37,10 +37,12 @@
     <svg class="glyph glyph-sm" aria-hidden="true"><use href="#glyph-install"></use></svg>
     홈 화면에 설치
   </button>
-  <h1>우영훈 문서뷰어</h1>
+  <h1>문서뷰어</h1>
   <p class="sub">한글(HWP·HWPX)·워드·엑셀·파워포인트·PDF·이미지를 이 기기 안에서만 엽니다. 처음 열 때 한글 엔진(약 29MB)을 내려받아 잠시 걸릴 수 있습니다.</p>
-  <button type="button" class="primary" id="btnPick"><svg><use href="#i-open"/></svg>파일 열기</button>
-  <input type="file" id="fileInput" hidden>
+  <div class="pick-wrap">
+    <button type="button" class="primary" id="btnPick"><svg><use href="#i-open"/></svg>파일 열기</button>
+    <input type="file" id="fileInput" aria-label="파일 열기">
+  </div>
   <ul class="formats">
     <li><b>한글</b>HWP, HWPX</li>
     <li><b>워드</b>DOCX, DOC, RTF, ODT</li>
@@ -184,6 +186,7 @@
   </svg>
 </div>
 
+<script src="polyfills.js"></script>
 <script type="module" src="app.js"></script>
 <script src="guide.js"></script>
 <script src="register-sw.js"></script>

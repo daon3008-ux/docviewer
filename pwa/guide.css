@@ -1,5 +1,34 @@
-/* 우영훈 문서뷰어 — 홈 화면 설치 안내(아이폰·아이패드 5종 + 안드로이드·PC 설치 버튼) 스타일
+/* 문서뷰어 — 홈 화면 설치 안내(아이폰·아이패드 5종 + 안드로이드·PC 설치 버튼) 스타일
    엔진(app.css)과 충돌하지 않도록 설치 안내 전용 규칙만 담습니다. */
+
+/* 메인 화면: 아이폰 상태바(시계)와 제목 사이 여백 보강 (app.css의 28px를 덮어씀) */
+#home {
+  padding-top: 40px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 40px);
+}
+
+/* 파일 열기: iOS Safari(홈 화면 웹앱 포함)가 hidden 파일 입력의 JS 클릭을 무시하는 문제를 피하려고
+   입력을 렌더 트리에 살린 채 버튼 위를 투명하게 100% 덮어 사용자가 직접 누르게 합니다. */
+.pick-wrap {
+  position: relative;
+  width: 100%;
+}
+.pick-wrap #btnPick { width: 100%; }
+.pick-wrap #fileInput {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 16px;
+}
 :root {
   --accent-bg: rgba(29, 91, 214, 0.12);
   --fill-strong: #E5E8EE;
