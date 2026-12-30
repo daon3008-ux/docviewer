@@ -529,6 +529,110 @@ body.apk-sheet-open { overflow: hidden; }
 .update-banner .ub-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 42px; padding: 0 16px; border-radius: 12px; background: var(--btn-bg); color: var(--btn-fg); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .update-banner .ub-btn:hover { background: var(--btn-bg-hover); }
 .update-banner.is-latest .ub-btn { display: none; }
+.update-banner .ub-text { flex: 1 1 240px; min-width: 0; }
+.update-banner .ub-text .ub-head { display: block; font-size: 15px; font-weight: 800; color: var(--text); }
+.update-banner .ub-text .ub-line { display: block; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.update-banner .ub-text .ub-file { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--text-2); overflow-wrap: anywhere; }
+.update-banner .ub-text small { margin-top: 2px; }
+
+/* 구버전 안내 시 Android 다운로드 카드로 자동 이동한 뒤 잠깐 강조 */
+#android { scroll-margin-top: 76px; }
+.platform-card.is-highlight { border-color: var(--accent); animation: card-glow 2.8s ease-out 1; }
+@keyframes card-glow {
+  0% { box-shadow: 0 0 0 0 rgba(29, 91, 214, .50), 0 10px 28px rgba(29, 91, 214, .16); }
+  20% { box-shadow: 0 0 0 5px rgba(29, 91, 214, .32), 0 10px 28px rgba(29, 91, 214, .16); }
+  70% { box-shadow: 0 0 0 4px rgba(29, 91, 214, .18), 0 10px 28px rgba(29, 91, 214, .08); }
+  100% { box-shadow: 0 0 0 0 rgba(29, 91, 214, 0), var(--shadow-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-card.is-highlight { animation: none; box-shadow: 0 0 0 3px rgba(29, 91, 214, .32), 0 10px 28px rgba(29, 91, 214, .12); }
+}
+
+/* Android 다운로드 버튼 아래 파일 버전 정보 */
+.platform-note .file-ver { display: inline-block; margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+
+/* 다운로드 완료 팝업 안 파일 버전 정보 */
+#apkSheet .apk-body { margin-bottom: 14px; }
+.apk-file { margin: 0 0 18px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-soft); }
+.apk-file .mono { display: block; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.apk-file-ver { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
+/* 최신 버전 안내 팝업 (?from=app&v= 최신) */
+body.latest-modal-open { overflow: hidden; }
+.latest-backdrop[hidden] { display: none !important; }
+.latest-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 12, 22, 0.58);
+}
+.latest-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 22px;
+  padding: 26px 22px 20px;
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  animation: apk-up 200ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .latest-card { animation: none; }
+}
+.latest-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green-soft);
+  color: var(--green);
+}
+.latest-icon svg { width: 28px; height: 28px; display: block; }
+.latest-title {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.latest-body {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.latest-meta {
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.latest-close {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--btn2-bg);
+  color: var(--btn2-fg);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.latest-close:active { transform: scale(0.98); }
 </style>
 </head>
 <body>
@@ -583,7 +687,7 @@ body.apk-sheet-open { overflow: hidden; }
             </a>
           </div>
           <button type="button" class="device-more" id="heroDeviceMore" hidden>다른 기기용 설치 보기</button>
-          <p class="cta-note">Android 8.0 이상 · APK 32.9 MB &nbsp;|&nbsp; iPhone·iPad는 Safari → 공유 → 홈 화면에 추가로 설치합니다.</p>
+          <p class="cta-note">Android 8.0 이상 · APK v1.4 · 32.9 MB &nbsp;|&nbsp; iPhone·iPad는 Safari → 공유 → 홈 화면에 추가로 설치합니다.</p>
         </div>
 
         <div class="hero-art" aria-hidden="true">
@@ -640,7 +744,7 @@ body.apk-sheet-open { overflow: hidden; }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
             APK 다운로드 (32.9 MB)
           </a>
-          <p class="platform-note">파일 이름 <span class="mono">문서뷰어-1.4-wooyounghoon.apk</span></p>
+          <p class="platform-note">파일 이름 <span class="mono">문서뷰어-1.4-wooyounghoon.apk</span><br><span class="file-ver">v1.4 · versionCode 6 · 32.9 MB</span></p>
 
           <div class="filebox">
             <dl class="kv">
@@ -999,8 +1103,25 @@ body.apk-sheet-open { overflow: hidden; }
 <div class="apk-backdrop" id="apkSheet" role="dialog" aria-modal="true" aria-labelledby="apkSheetTitle" hidden>
   <div class="apk-sheet" role="document">
     <h2 class="apk-title" id="apkSheetTitle">다운로드가 시작됐어요</h2>
-    <p class="apk-body"><b>다운로드 폴더</b>로 이동하신 뒤, 다운받은 <span class="mono">문서뷰어-1.4-wooyounghoon.apk</span> 파일을 눌러 설치해 주세요.</p>
+    <p class="apk-body"><b>다운로드 폴더</b>로 이동하신 뒤, 받은 파일을 눌러 설치해 주세요.</p>
+    <div class="apk-file">
+      <span class="mono">문서뷰어-1.4-wooyounghoon.apk</span>
+      <span class="apk-file-ver">v1.4 · versionCode 6 · 32.9 MB</span>
+    </div>
     <button type="button" class="apk-close" id="apkSheetClose">닫기</button>
+  </div>
+</div>
+
+<!-- 앱에서 넘어온 현재 버전이 최신일 때 띄우는 안내 팝업 (확인·배경 클릭·Esc로 닫힘) -->
+<div class="latest-backdrop" id="latestModal" role="dialog" aria-modal="true" aria-labelledby="latestModalTitle" aria-describedby="latestModalBody" hidden>
+  <div class="latest-card" role="document">
+    <div class="latest-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h2 class="latest-title" id="latestModalTitle">최신 버전입니다</h2>
+    <p class="latest-body" id="latestModalBody">현재 최신 버전(v1.4)을 사용 중입니다.</p>
+    <p class="latest-meta" id="latestModalMeta">앱 버전: v1.4 · 최신 버전: v1.4 · 배포 파일: docviewer-1.4-wooyounghoon.apk (32.9 MB)</p>
+    <button type="button" class="latest-close" id="latestModalClose">확인</button>
   </div>
 </div>
 
@@ -1174,8 +1295,15 @@ body.apk-sheet-open { overflow: hidden; }
 (function () {
   "use strict";
   var LATEST = "1.4";
+  var LATEST_CODE = "6";
+  var LATEST_FILE = "docviewer-1.4-wooyounghoon.apk";
+  var LATEST_SAVE_NAME = "문서뷰어-1.4-wooyounghoon.apk";
+  var LATEST_SIZE = "32.9 MB";
+  var LATEST_APK_URL = "https://github.com/daon3008-ux/docviewer/releases/download/v1.4/docviewer-1.4-wooyounghoon.apk";
+
   var banner = document.getElementById("updateBanner");
   var text = document.getElementById("updateBannerText");
+  var updateBtn = document.getElementById("updateBannerBtn");
   if (!banner || !text) return;
 
   function parse(v) {
@@ -1197,17 +1325,81 @@ body.apk-sheet-open { overflow: hidden; }
   var latest = parse(LATEST), have = cur ? parse(cur) : null;
   if (!have || !latest) return;   // 앱에서 버전을 넘겨준 경우에만 표시
 
+  // ---- 최신 버전 안내 팝업 (확인·배경 클릭·Esc로 닫힘) ----
+  var latestModal = document.getElementById("latestModal");
+  var latestBody = document.getElementById("latestModalBody");
+  var latestMeta = document.getElementById("latestModalMeta");
+  var latestClose = document.getElementById("latestModalClose");
+
+  function openLatestModal() {
+    if (!latestModal) return;
+    if (latestBody) latestBody.textContent = "현재 최신 버전(v" + LATEST + ")을 사용 중입니다.";
+    if (latestMeta) latestMeta.textContent = "앱 버전: v" + cur + " · 최신 버전: v" + LATEST + " · 배포 파일: " + LATEST_FILE + " (" + LATEST_SIZE + ")";
+    latestModal.hidden = false;
+    document.body.classList.add("latest-modal-open");
+    if (latestClose) { try { latestClose.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closeLatestModal() {
+    if (!latestModal || latestModal.hidden) return;
+    latestModal.hidden = true;
+    document.body.classList.remove("latest-modal-open");
+  }
+  if (latestModal) {
+    latestModal.addEventListener("click", function (e) { if (e.target === latestModal) closeLatestModal(); });
+    if (latestClose) latestClose.addEventListener("click", closeLatestModal);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.key === "Esc") closeLatestModal();
+    });
+  }
+
   if (cmp(have, latest) < 0) {
-    text.textContent = "새 버전(v" + LATEST + ")이 나왔습니다 · 현재 앱: v" + cur;
+    // 새 버전 있음: 비교 버전·배포 파일 정보를 배너에 또렷하게 표시
+    text.textContent = "";
+    var head = document.createElement("span");
+    head.className = "ub-head";
+    head.textContent = "새 버전(v" + LATEST + ")이 나왔습니다";
+    var cmpLine = document.createElement("span");
+    cmpLine.className = "ub-line";
+    cmpLine.textContent = "현재 앱: v" + cur + " → 최신: v" + LATEST + " (versionCode " + LATEST_CODE + ")";
+    var fileLine = document.createElement("span");
+    fileLine.className = "ub-line ub-file";
+    fileLine.textContent = "파일: " + LATEST_FILE + " · " + LATEST_SIZE;
     var sub = document.createElement("small");
     sub.textContent = "기존 앱을 삭제하지 않고 그대로 덮어쓰기 설치하면 최근 문서와 설정이 유지됩니다.";
+    text.appendChild(head);
+    text.appendChild(cmpLine);
+    text.appendChild(fileLine);
     text.appendChild(sub);
     banner.classList.remove("is-latest");
+    if (updateBtn) {
+      updateBtn.setAttribute("href", LATEST_APK_URL);
+      updateBtn.setAttribute("download", LATEST_SAVE_NAME);
+    }
+    banner.hidden = false;
+
+    // 페이지 로드 직후 Android 다운로드 카드로 부드럽게 자동 이동하고 잠깐 강조
+    var card = document.getElementById("android");
+    var target = (card && card.offsetParent !== null) ? card : document.getElementById("download");
+    if (target) {
+      window.setTimeout(function () {
+        try { target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        catch (e) { target.scrollIntoView(true); }
+        if (card && card.offsetParent !== null) {
+          card.classList.add("is-highlight");
+          window.setTimeout(function () { card.classList.remove("is-highlight"); }, 3000);
+        }
+      }, 500);
+    }
   } else {
+    // 최신 버전: 상단 녹색 배너 유지 + 눈에 띄는 안내 팝업
     banner.classList.add("is-latest");
     text.textContent = "현재 최신 버전(v" + LATEST + ")을 사용 중입니다.";
+    var latestSub = document.createElement("small");
+    latestSub.textContent = "앱 버전: v" + cur + " · 최신 버전: v" + LATEST + " · 배포 파일: " + LATEST_FILE + " (" + LATEST_SIZE + ")";
+    text.appendChild(latestSub);
+    banner.hidden = false;
+    openLatestModal();
   }
-  banner.hidden = false;
 })();
 </script>
 </body>
