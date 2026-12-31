@@ -6,11 +6,11 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>문서뷰어 v1.5.1 다운로드 | 우영훈</title>
-<meta name="description" content="문서뷰어 v1.5.1 — 한글(HWP·HWPX)·오피스·PDF를 휴대폰 안에서만 여는 문서 뷰어. Android APK 다운로드, iPhone·iPad 웹앱 설치 안내.">
+<title>문서뷰어 v1.5.2 다운로드 | 우영훈</title>
+<meta name="description" content="문서뷰어 v1.5.2 — 한글(HWP·HWPX)·오피스·PDF를 휴대폰 안에서만 여는 문서 뷰어. Android APK 다운로드, iPhone·iPad 웹앱 설치 안내.">
 <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="문서뷰어 v1.5.1 — 우영훈">
+<meta property="og:title" content="문서뷰어 v1.5.2 — 우영훈">
 <meta property="og:description" content="문서를 외부 서버로 보내지 않고 기기 안에서만 여는 문서 뷰어. Android APK 다운로드 · iPhone·iPad 웹앱.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
@@ -327,6 +327,33 @@
   }
   .apk-close:active { transform: scale(0.98); }
 
+  /* ── 업데이트 안내 배너 (주소의 #v= 해시값만 브라우저 안에서 읽어 비교 · 서버로 보내지 않음) ── */
+  .update-banner[hidden] { display: none !important; }
+  .update-banner { border-bottom: 1px solid var(--line); background: var(--amber-soft); color: var(--text); }
+  .update-banner.is-latest { background: var(--green-soft); border-bottom-color: var(--line-soft); }
+  .update-banner .container { padding-top: 12px; padding-bottom: 12px; }
+  .update-banner .ub-text { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+  .update-banner.is-latest .ub-text { font-weight: 600; color: var(--text-2); }
+
+  /* ── Q&A (접기/펼치기 details) ── */
+  #qa { scroll-margin-top: 76px; }
+  .qa-list { max-width: 820px; margin: 0 auto; display: grid; gap: 10px; }
+  details.qa-item { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); min-width: 0; }
+  details.qa-item summary { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; cursor: pointer; list-style: none; border-radius: 18px; }
+  details.qa-item summary::-webkit-details-marker { display: none; }
+  details.qa-item summary:hover .qa-qt { color: var(--accent-text); }
+  details.qa-item summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .qa-q { flex: none; width: 28px; height: 28px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); font-size: 12.5px; font-weight: 800; display: grid; place-items: center; }
+  .qa-qt { flex: 1 1 auto; min-width: 0; font-size: 15.5px; font-weight: 700; line-height: 1.5; letter-spacing: -.01em; color: var(--text); overflow-wrap: anywhere; }
+  .qa-x { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--muted); transition: transform .15s ease; }
+  details.qa-item[open] .qa-x { transform: rotate(180deg); }
+  .qa-a { padding: 0 18px 18px 58px; font-size: 14px; line-height: 1.65; color: var(--text-2); overflow-wrap: anywhere; }
+  .qa-a p { margin: 0; }
+  .qa-a p + p { margin-top: 10px; }
+  .qa-a b { color: var(--text); font-weight: 700; }
+  .qa-a .steps { margin-top: 10px; margin-bottom: 12px; }
+  @media (prefers-reduced-motion: reduce) { .qa-x { transition: none; } }
+
   /* ── 반응형 ── */
   @media (max-width: 960px) {
     .platform-grid { grid-template-columns: minmax(0, 1fr); }
@@ -363,23 +390,32 @@
     <nav class="nav" aria-label="주요 메뉴">
       <a href="#download">설치</a>
       <a href="#security">보안</a>
+      <a href="#qa">Q&amp;A</a>
       <a href="./privacy.html">개인정보</a>
     </nav>
   </div>
 </header>
+
+<!-- 앱의 '업데이트 확인'으로 들어오면 주소 끝에 설치된 앱 버전이 #v=버전 해시로만 붙습니다.
+     해시는 HTTP 요청·서버 기록에 전송되지 않으며, 이 배너는 그 값을 브라우저 안에서만 읽어 안내합니다. -->
+<div class="update-banner" id="updateBanner" role="status" aria-live="polite" hidden>
+  <div class="container">
+    <p class="ub-text" id="updateBannerText"></p>
+  </div>
+</div>
 
 <main id="main">
 
   <section class="hero">
     <div class="container">
       <div class="badges">
-        <span class="badge badge-ver">v1.5.1</span>
+        <span class="badge badge-ver">v1.5.2</span>
         <span class="badge badge-secure">인터넷 권한 없음</span>
       </div>
       <h1>문서뷰어</h1>
       <p class="lead">한글(HWP·HWPX)부터 오피스 문서·PDF까지,<br>내 휴대폰 안에서만 여는 문서 뷰어.</p>
       <div class="cta-row" id="heroCtaRow">
-        <a class="btn btn-primary" id="heroBtnAndroid" href="https://github.com/daon3008-ux/docviewer/releases/download/v1.5.1/docviewer-1.5.1.apk" download="문서뷰어-1.5.1.apk">
+        <a class="btn btn-primary" id="heroBtnAndroid" href="https://github.com/daon3008-ux/docviewer/releases/download/v1.5.2/docviewer-1.5.2.apk" download="문서뷰어-1.5.2.apk">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
           Android APK 다운로드
         </a>
@@ -389,7 +425,7 @@
         </a>
       </div>
       <button type="button" class="device-more" id="heroDeviceMore" hidden>다른 기기용 설치 보기</button>
-      <p class="cta-note">Android 8.0 이상 · v1.5.1 · 33.0 MB &nbsp;|&nbsp; 회원가입·광고 없음</p>
+      <p class="cta-note">Android 8.0 이상 · v1.5.2 · 33.0 MB &nbsp;|&nbsp; 회원가입·광고 없음</p>
       <p class="formats-line"><b>지원 형식</b> 한글 HWP·HWPX · 워드 DOCX·DOC·RTF·ODT · 엑셀 XLSX·XLS·XLSB·ODS·CSV · 파워포인트 PPTX·PPT·ODP · PDF · 이미지·텍스트·HTML·ZIP</p>
     </div>
   </section>
@@ -415,11 +451,11 @@
             </div>
           </header>
 
-          <a class="btn btn-primary btn-block" href="https://github.com/daon3008-ux/docviewer/releases/download/v1.5.1/docviewer-1.5.1.apk" download="문서뷰어-1.5.1.apk">
+          <a class="btn btn-primary btn-block" href="https://github.com/daon3008-ux/docviewer/releases/download/v1.5.2/docviewer-1.5.2.apk" download="문서뷰어-1.5.2.apk">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
             APK 다운로드 (33.0 MB)
           </a>
-          <p class="platform-note">파일 이름 <span class="mono">문서뷰어-1.5.1.apk</span><br><span class="file-ver">v1.5.1 · versionCode 17 · 33.0 MB</span></p>
+          <p class="platform-note">파일 이름 <span class="mono">문서뷰어-1.5.2.apk</span><br><span class="file-ver">v1.5.2 · versionCode 18 · 33.0 MB</span></p>
 
           <ol class="steps">
             <li><b>내려받기</b><span>위 <b>APK 다운로드</b> 버튼을 눌러 파일을 받습니다.</span></li>
@@ -430,7 +466,7 @@
           <details class="fileinfo">
             <summary>파일 정보 · SHA-256</summary>
             <dl class="kv">
-              <dt>버전</dt><dd>v1.5.1 (versionCode 17)</dd>
+              <dt>버전</dt><dd>v1.5.2 (versionCode 18)</dd>
               <dt>파일 크기</dt><dd>33.0 MB <span class="muted">(34,568,945 바이트)</span></dd>
               <dt>패키지명</dt><dd><span class="mono">kr.wooyounghoon.docviewer</span></dd>
               <dt>권한</dt><dd>인터넷 권한 없음 · 옛 버전 정리용 삭제 요청(<span class="mono">REQUEST_DELETE_PACKAGES</span>)</dd>
@@ -438,8 +474,8 @@
             <div class="sha">
               <span class="sha-label">SHA-256 (내려받은 파일이 원본인지 확인)</span>
               <div class="sha-row">
-                <code class="sha-code" id="shaValue">b4958f0d9d0d2ef98c33649ca0865541ceb71945dfd9e9d6391edf817ad7c7d1</code>
-                <button type="button" class="btn-copy" id="btnCopySha" data-copy="b4958f0d9d0d2ef98c33649ca0865541ceb71945dfd9e9d6391edf817ad7c7d1" aria-label="SHA-256 값 복사">복사</button>
+                <code class="sha-code" id="shaValue">2500fb67938523a22f31022fea55c9ef22dd839f33c9039a5cb277bc8c594845</code>
+                <button type="button" class="btn-copy" id="btnCopySha" data-copy="2500fb67938523a22f31022fea55c9ef22dd839f33c9039a5cb277bc8c594845" aria-label="SHA-256 값 복사">복사</button>
               </div>
               <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
             </div>
@@ -509,7 +545,7 @@
           <div class="sec-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg></div>
           <div>
             <b>회원가입·광고·분석 도구 없음</b>
-            <span>계정과 회원가입이 없고 개인정보를 수집하지 않습니다. 최근 문서 사본은 기기 안에만 보관하며 <b>기록 비우기</b>나 앱 삭제로 지웁니다.</span>
+            <span>계정과 회원가입이 없고 개인정보를 수집하지 않습니다. 최근 문서 사본은 기기 안에만 보관하며 <b>전체 비우기</b>나 앱 삭제로 지웁니다.</span>
           </div>
         </li>
       </ul>
@@ -521,6 +557,32 @@
     </div>
   </section>
 
+  <section class="section" id="qa">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Q&amp;A</p>
+        <h2>자주 묻는 질문</h2>
+      </div>
+      <div class="qa-list">
+        <details class="qa-item">
+          <summary>
+            <span class="qa-q" aria-hidden="true">Q</span>
+            <span class="qa-qt">메일에서 한글·PDF 등을 '항상'으로 열어 버렸는데, 다른 앱으로 바꾸고 싶어요.</span>
+            <svg class="qa-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="qa-a">
+            <p>한 번 '항상'(기본 앱)으로 지정한 기억은 앱이 아니라 <b>Android 시스템 설정</b>에 저장되므로, 앱 안의 [전체 비우기]·[삭제]로는 풀리지 않습니다(Android 보안 규칙).</p>
+            <ol class="steps">
+              <li><b>휴대폰 설정 → 애플리케이션 → 문서뷰어</b></li>
+              <li><b>기본으로 설정 → 기본 설정 삭제</b></li>
+            </ol>
+            <p>이후 메일에서 파일을 다시 누르면 앱 선택 창이 다시 뜹니다. 두 앱을 번갈아 쓰실 때는 <b>'항상' 대신 '이번만'</b>을 선택하세요.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="site-footer">
@@ -528,7 +590,7 @@
     <div class="footer-brand">
       <img src="assets/icon-192.png" width="30" height="30" alt="">
       <div>
-        <p class="footer-copy">© 우영훈 · 문서뷰어 v1.5.1</p>
+        <p class="footer-copy">© 우영훈 · 문서뷰어 v1.5.2</p>
         <p class="footer-meta">문의 <a href="mailto:daon3008@gmail.com">daon3008@gmail.com</a></p>
       </div>
     </div>
@@ -545,8 +607,8 @@
     <h2 class="apk-title" id="apkSheetTitle">다운로드가 시작됐어요</h2>
     <p class="apk-body"><b>다운로드 폴더</b>로 이동하신 뒤, 받은 파일을 눌러 설치해 주세요.</p>
     <div class="apk-file">
-      <span class="mono">문서뷰어-1.5.1.apk</span>
-      <span class="apk-file-ver">v1.5.1 · versionCode 17 · 33.0 MB</span>
+      <span class="mono">문서뷰어-1.5.2.apk</span>
+      <span class="apk-file-ver">v1.5.2 · versionCode 18 · 33.0 MB</span>
     </div>
     <button type="button" class="apk-close" id="apkSheetClose">닫기</button>
   </div>
@@ -720,6 +782,37 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeSheet();
   });
+})();
+(function () {
+  "use strict";
+  // 앱이 '업데이트 확인'으로 열면 주소 끝에 설치된 앱 버전이 #v=1.5.0 처럼 해시(#)로만 붙습니다.
+  // 해시는 HTTP 요청 라인·서버 기록으로 전송되지 않습니다. 여기서는 브라우저 안에서만 읽어 최신 버전과 비교합니다.
+  var LATEST = "1.5.2";
+  var HASH_RE = /^#v=(\d+\.\d+\.\d+)$/;
+  var banner = document.getElementById("updateBanner");
+  var text = document.getElementById("updateBannerText");
+  if (!banner || !text) return;
+
+  var m = HASH_RE.exec(window.location.hash || "");
+  if (!m) return;   // 해시가 없거나(#v=X.Y.Z 형식이 아니면) 배너를 띄우지 않습니다.
+
+  function older(cur, latest) {
+    var a = cur.split("."), b = latest.split(".");
+    for (var i = 0; i < 3; i++) {
+      var x = parseInt(a[i], 10), y = parseInt(b[i], 10);
+      if (x !== y) return x < y;
+    }
+    return false;
+  }
+
+  if (older(m[1], LATEST)) {
+    banner.classList.remove("is-latest");
+    text.textContent = "새 버전(v" + LATEST + ")이 나왔습니다. 아래 다운로드 버튼으로 업데이트해 주세요.";
+  } else {
+    banner.classList.add("is-latest");
+    text.textContent = "최신 버전(v" + LATEST + ")을 사용 중입니다.";
+  }
+  banner.hidden = false;
 })();
 </script>
 </body>
