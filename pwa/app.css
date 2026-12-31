@@ -277,12 +277,6 @@ h2{font-size:17px;margin:0}
 .rec .t{min-width:0}
 .rec .n{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec .m{font-size:13px;color:var(--quiet);margin-top:2px}
-.recRow{display:flex;align-items:center;gap:2px;border-top:1px solid var(--line)}
-.recRow .rec{flex:1;min-width:0;width:auto;border-top:0}
-.recX{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--quiet)}
-.recX svg{width:19px;height:19px}
-.recX:active{background:var(--fill);color:var(--text)}
-@media (hover:hover){.recX:hover{background:var(--fill);color:var(--text)}}
 .none{color:var(--quiet);font-size:14.5px;line-height:1.55;margin:6px 0}
 
 #viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--card);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -291,6 +285,8 @@ h2{font-size:17px;margin:0}
 #docName{flex:1;min-width:0;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none}
 .ic:active{background:var(--fill)}
+.deselect{flex:none;height:36px;padding:0 12px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
+.deselect:active{filter:brightness(1.25)}
 #find{height:54px;border-bottom:1px solid var(--line);padding-left:12px}
 #q{flex:1;min-width:0;height:40px;border:0;border-radius:10px;background:var(--fill);color:var(--text);font:inherit;font-size:16px;padding:0 12px}
 #qn{font-size:13px;color:var(--quiet);min-width:46px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
