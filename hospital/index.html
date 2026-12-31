@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>대구병원정보</title>
-<meta name="description" content="대구병원정보 Android 앱과 iPhone·iPad 웹앱 다운로드. 공공데이터포털 · 국립중앙의료원 데이터로 대구 병·의원·약국·응급실·보건소 5,544곳의 진료시간과 연락처를 확인합니다.">
+<meta name="description" content="대구병원정보 Android 앱과 iPhone·iPad 웹앱 다운로드. 공공데이터포털 · 국립중앙의료원 · 건강보험심사평가원 데이터로 대구 병·의원·약국·응급실·보건소 5,637곳의 진료시간과 연락처를 확인합니다.">
 <meta name="theme-color" content="#F2F8F7">
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/png" href="./icon-192.png">
@@ -279,6 +279,29 @@
     line-height: 1.5;
   }
 
+  .changes {
+    margin: 18px 0 0;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .changes h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--accent-text);
+  }
+  .changes ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .changes b { color: var(--text); font-weight: 700; }
+
   .source {
     margin: 18px 0 0;
     text-align: center;
@@ -319,12 +342,12 @@
         <p class="pick" hidden>이 기기에 맞음</p>
       </div>
       <a class="dl" href="./hospital.apk" download="hospital.apk"><span>Android 앱 다운로드</span> <span class="dl-file">(hospital.apk)</span></a>
-      <p class="meta">546 KB · v1.3.1 · Android 8.0 이상</p>
+      <p class="meta">606 KB · v1.3.2 · Android 8.0 이상</p>
       <p class="meta">기존에 「대구병원 시험」 앱을 설치한 분은 그 앱을 삭제한 뒤 새로 설치해 주세요.</p>
       <details class="sha">
         <summary>SHA-256 확인</summary>
-        <p class="sha-hash">094c85f638964e05117872b96388ede597dcbbe4392e962cefc72f7324f593f9</p>
-        <p class="sha-note">559,116 바이트 · 다운로드한 파일의 SHA-256이 위 값과 같으면 원본 그대로입니다.</p>
+        <p class="sha-hash">284059381b02138d300882b96e19fe288937dca12fb2ba746fb2cff3ce461e70</p>
+        <p class="sha-note">620,556 바이트 · 다운로드한 파일의 SHA-256이 위 값과 같으면 원본 그대로입니다.</p>
       </details>
       <div class="how">
         <h3>설치 방법</h3>
@@ -354,7 +377,17 @@
     </section>
   </div>
 
-  <p class="source">출처 : 공공데이터포털 · 국립중앙의료원<span>대구 병·의원·약국·응급실·보건소 5,544곳</span></p>
+  <section class="changes" aria-label="v1.3.2 변경 내역">
+    <h3>v1.3.2 변경 내역</h3>
+    <ul>
+      <li>건강보험심사평가원 실시간 API 병합 — 대구 5,637곳</li>
+      <li>중복 14곳 제거 · 신규 107곳 추가</li>
+      <li>진료시간 644곳 보정</li>
+      <li>푸터에 <b>by 우영훈</b> 표시</li>
+    </ul>
+  </section>
+
+  <p class="source">출처 : 공공데이터포털 · 국립중앙의료원 · 건강보험심사평가원<span>대구 병·의원·약국·응급실·보건소 5,637곳</span></p>
   <p class="foot">문의 · <a href="mailto:daon3008@gmail.com">daon3008@gmail.com</a></p>
 </main>
 <script>
