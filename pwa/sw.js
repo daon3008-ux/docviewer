@@ -1,11 +1,11 @@
-// 문서뷰어 — 서비스 워커 (docviewer-v10: 최근 문서 항목별 [×] 제외 버튼 추가 — 목록과 기기 캐시에서 해당 문서만 삭제)
+// 문서뷰어 — 서비스 워커 (docviewer-v11: 캐시 정리를 docviewer-* 캐시로만 한정 — 같은 주소의 병원 웹앱 캐시를 지우지 않음, PDF 엔진 pdfjs-dist 4.10.38로 교체)
 //
 // 전체 엔진은 약 81MB(한글 WASM 29MB 포함)라서 install 때 한꺼번에 precache하지 않습니다.
 //  - install: 앱 셸(index.html, manifest, 아이콘, app.css, app.js, polyfills.js, guide.css, guide.js, register-sw.js)만 가볍게 precache
 //  - HTML · JS · CSS · manifest: 네트워크 우선(온라인에서는 항상 최신을 받고, 받은 응답을 캐시에 갱신)
 //  - vendor/ · chunks/ · fonts/ · hwp.worker.js · licenses.txt: 요청이 오면 캐시에 저장하고 다음부터는 캐시 우선
 //    (한글 WASM·글꼴처럼 크고 바뀌지 않는 자산이라 한 번 받으면 다시 내려받지 않음)
-const VERSION = "docviewer-v10";
+const VERSION = "docviewer-v11";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 const SCOPE_URL = new URL("./", self.location).href;
@@ -40,7 +40,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== SHELL_CACHE && key !== RUNTIME_CACHE).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith("docviewer-") && key !== SHELL_CACHE && key !== RUNTIME_CACHE).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );

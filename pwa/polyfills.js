@@ -117,6 +117,33 @@
     });
   }
 
+  /* ---------- AbortSignal.any (iOS 17.4+) ---------- */
+  /* pdf.js 4.10 이상의 확대(TouchManager)·편집기 신호 합치기에서 씁니다. */
+
+  if (root && typeof root.AbortSignal === "function" && typeof root.AbortController === "function" && typeof root.AbortSignal.any !== "function") {
+    define(root.AbortSignal, "any", function any(signals) {
+      var controller = new root.AbortController();
+      var list = setValues(signals);
+      var i, sig;
+      for (i = 0; i < list.length; i++) {
+        if (list[i] && list[i].aborted) {
+          try { controller.abort(list[i].reason); } catch (_) { controller.abort(); }
+          return controller.signal;
+        }
+      }
+      for (i = 0; i < list.length; i++) {
+        sig = list[i];
+        if (!sig || typeof sig.addEventListener !== "function") continue;
+        (function (s) {
+          s.addEventListener("abort", function () {
+            try { controller.abort(s.reason); } catch (_) { controller.abort(); }
+          }, { once: true });
+        })(sig);
+      }
+      return controller.signal;
+    });
+  }
+
   /* ---------- Set.prototype 집합 연산 (iOS 17.0+) ---------- */
 
   function setValues(setLike) {
