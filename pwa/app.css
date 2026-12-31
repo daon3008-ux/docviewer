@@ -378,3 +378,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 .rh{overflow-y:clip;overflow-x:visible}
 .sheet td,.sheet tbody th{padding-top:0;padding-bottom:0}
+
+/* v1.4.6: 기본 앱 설정 해제 (Android 앱에서만 표시) */
+.defapp{display:flex;flex-direction:column;gap:10px;margin:18px 0 0;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.defapp-d{margin:0;color:var(--quiet);font-size:13.5px;line-height:1.5}
+.defapp-btn{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:12px;background:var(--fill);color:var(--text);font-size:15px;font-weight:600}
+.defapp-btn:active{opacity:.85}
