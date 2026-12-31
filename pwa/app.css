@@ -264,6 +264,12 @@ button svg{width:22px;height:22px;flex:none}
 #home{max-width:640px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 40px}
 #home h1{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}
 .sub{margin:0 0 22px;color:var(--quiet);font-size:15px;line-height:1.5}
+.legacy{display:flex;flex-direction:column;gap:8px;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid #C2410C;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.legacy-t{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.4}
+.legacy-d{margin:0;color:var(--quiet);font-size:13.5px;line-height:1.5}
+.legacy-btn{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:12px;background:#C2410C;color:#fff;font-size:15px;font-weight:600}
+.legacy-btn:active{opacity:.85}
+@media (prefers-color-scheme:dark){.legacy{border-left-color:#FF8A4C}.legacy-btn{background:#FF8A4C;color:#1A0E05}}
 .primary{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--key);color:var(--on-key);font-weight:600;border-radius:14px}
 #btnPick{width:100%;height:56px;font-size:17px}
 #btnPick:active{opacity:.85}
@@ -277,6 +283,11 @@ h2{font-size:17px;margin:0}
 .rec .t{min-width:0}
 .rec .n{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec .m{font-size:13px;color:var(--quiet);margin-top:2px}
+.hrow{display:flex;align-items:center;gap:6px;min-width:0}
+.hrow .n{flex:0 1 auto;min-width:0}
+.ubadge{flex:none;display:inline-block;padding:2px 7px;border-radius:999px;background:var(--fill);border:1px solid var(--line);color:var(--quiet);font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}
+.rec.unlinked{opacity:.55}
+.rec.unlinked .tag{background:var(--line)}
 .none{color:var(--quiet);font-size:14.5px;line-height:1.55;margin:6px 0}
 
 #viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--card);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -351,6 +362,9 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(340px,calc(100vw - 40p
 dialog::backdrop{background:rgba(0,0,0,.45)}
 #dlgMsg{margin:0 0 14px;line-height:1.5}
 #dlgIn{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--fill);color:var(--text);font-size:16px;padding:0 14px}
+#dlgRe h3{margin:0 0 10px;font-size:17px;font-weight:700}
+#dlgRe p{margin:0 0 8px;line-height:1.5;font-size:14.5px;color:var(--quiet)}
+#dlgRe .re-name{margin:0;font-weight:700;font-size:15px;color:var(--text);word-break:break-all}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .btns button{height:48px;border-radius:12px;font-weight:600}
 .btns button:not(.primary){background:var(--fill)}
