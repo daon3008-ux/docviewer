@@ -1,7 +1,7 @@
-// 대구 병원 정보 — 서비스 워커 (daegu-hospital-v10)
+// 대구 병원 정보 — 서비스 워커 (daegu-hospital-v11)
 //  - 앱 셸(HTML·manifest·아이콘·guide·hospitals.json): 네트워크 우선, 실패하면 캐시(오프라인)
 //  - 빌드된 해시 자산(/assets/…): 캐시 우선(파일 이름에 버전 해시가 있어 바뀌면 새로 받음)
-const VERSION = "daegu-hospital-v10";
+const VERSION = "daegu-hospital-v11";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 const SCOPE_URL = new URL("./", self.location).href;
@@ -39,8 +39,8 @@ self.addEventListener("activate", function (event) {
     caches.keys()
       .then(function (keys) {
         return Promise.all(keys.filter(function (key) {
-          // 같은 주소를 쓰는 다른 앱(문서뷰어)의 저장분은 건드리지 않습니다
-          return key.indexOf("daegu-hospital-") === 0 && key !== SHELL_CACHE && key !== RUNTIME_CACHE;
+          // 같은 주소를 쓰는 다른 앱(문서뷰어 docviewer-*)의 저장분은 건드리지 않고, 이 앱(daegu-hospital-*)의 옛 캐시만 지웁니다
+          return key.startsWith("daegu-hospital-") && key !== SHELL_CACHE && key !== RUNTIME_CACHE;
         }).map(function (key) { return caches.delete(key); }));
       })
       .then(function () { return self.clients.claim(); })
