@@ -51,10 +51,11 @@
     <li><b>PDF</b>PDF</li>
     <li><b>그 밖에</b>이미지, 텍스트, HTML, ZIP</li>
   </ul>
-  <details id="sec" hidden><summary id="secSum"></summary><div id="secList"></div><label class="srow"><input type="checkbox" id="cap"><span>화면 캡처·녹화 차단</span></label></details>
-  <section id="defAppBox" class="defapp" hidden>
-    <button type="button" id="btnAppSettings" class="defapp-btn">기본 앱 설정 해제</button>
+  <section id="recentBox">
+    <div class="row"><h2>최근 문서</h2><button type="button" class="link" id="btnClear">기록 비우기</button></div>
+    <div id="recent"></div>
   </section>
+  <details id="sec" hidden><summary id="secSum"></summary><div id="secList"></div><label class="srow"><input type="checkbox" id="cap"><span>화면 캡처·녹화 차단</span></label></details>
   <p class="by">by 우영훈<button type="button" class="link" id="btnLic">오픈소스 라이선스</button></p>
 </main>
 
