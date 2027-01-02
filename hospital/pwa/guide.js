@@ -1,4 +1,4 @@
-/* 대구 병원 정보 — 홈 화면 설치 안내 (아이폰·아이패드 + 인앱 브라우저 보조 + 설치 버튼) */
+/* 대구 병원 정보 — 홈 화면 설치 안내 (아이폰·아이패드 Safari 전용, 안드로이드·데스크톱은 표시하지 않음) */
 (function () {
   "use strict";
   // 설치형 앱 안에서는 홈 화면 설치 안내가 필요 없습니다.
@@ -8,6 +8,8 @@
   const isIPad = /iPad/i.test(ua) ||
     ((navigator.platform === "MacIntel" || /Macintosh/.test(ua)) && navigator.maxTouchPoints > 1);
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || isIPad;
+  // 아이폰·아이패드에서만 설치 안내를 띄웁니다. 안드로이드·데스크톱(인앱 브라우저 포함)에서는 설치 버튼·안내창·화살표가 전혀 나타나지 않습니다.
+  if (!isIOS) return;
   const isStandalone = window.navigator.standalone === true ||
     (typeof window.matchMedia === "function" && (
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -55,8 +57,9 @@
   }
   function hideGuide() {
     if (shareGuide) shareGuide.classList.add("hidden");
-    // 아이폰에서 화살표를 닫았을 때는 다시 열 수 있도록 설치 버튼을 보여 줍니다.
-    if (!isStandalone && !(isIOS && !needSafari && !guideDismissed)) pill.classList.remove("hidden");
+    // 닫은 뒤에는 설치 버튼도 함께 숨겨 다시 나타나지 않게 합니다.
+    if (guideDismissed) { pill.classList.add("hidden"); return; }
+    if (!isStandalone && needSafari) pill.classList.remove("hidden");
   }
 
   function openSheet() {
@@ -71,12 +74,12 @@
     if (sheet.classList.contains("hidden")) return;
     sheet.classList.add("hidden");
     document.body.classList.remove("sheet-open");
-    guideDismissed = false;
-    if (lastFocus && typeof lastFocus.focus === "function") {
+    // 닫기를 누르면 노란 화살표와 설치 버튼도 함께 숨기고, 이 페이지를 떠날 때까지 다시 띄우지 않습니다.
+    guideDismissed = true;
+    hideGuide();
+    if (lastFocus && typeof lastFocus.focus === "function" && !(lastFocus.classList && lastFocus.classList.contains("hidden"))) {
       try { lastFocus.focus({ preventScroll: true }); } catch (_) {}
     }
-    // 3단계 안내를 닫으면 노란 화살표가 다시 공유 버튼을 가리킵니다.
-    if (isIOS && !needSafari && !isStandalone) showGuide();
   }
 
   // --- 인앱 브라우저 (카카오톡, 네이버, 인스타그램, 페이스북, 라인 …) ---
