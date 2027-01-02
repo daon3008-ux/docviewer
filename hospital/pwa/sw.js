@@ -1,7 +1,7 @@
-// 대구 병원 정보 — 서비스 워커 (daegu-hospital-v17)
+// 대구 병원 정보 — 서비스 워커 (daegu-hospital-v18)
 //  - 앱 셸(HTML·manifest·아이콘·guide·hospitals.json): 네트워크 우선, 실패하면 캐시(오프라인)
 //  - 빌드된 해시 자산(/assets/…): 캐시 우선(파일 이름에 버전 해시가 있어 바뀌면 새로 받음)
-const VERSION = "daegu-hospital-v17";
+const VERSION = "daegu-hospital-v18";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 const SCOPE_URL = new URL("./", self.location).href;
